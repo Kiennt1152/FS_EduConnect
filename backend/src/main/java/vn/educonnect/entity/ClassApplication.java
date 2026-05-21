@@ -1,5 +1,6 @@
 package vn.educonnect.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -16,10 +17,12 @@ public class ClassApplication {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "class_id", nullable = false)
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler", "postedBy"})
     private ClassListing classListing;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "tutor_user_id", nullable = false)
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler", "passwordHash", "authorities"})
     private User tutor;
 
     @Column(name = "cover_letter", columnDefinition = "TEXT")
