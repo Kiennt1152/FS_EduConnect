@@ -26,7 +26,7 @@ public class Review {
     @JoinColumn(name = "reviewee_id", nullable = false)
     private User reviewee;
 
-    @Column(nullable = false)
+    @Column(nullable = false, columnDefinition = "TINYINT")
     private Integer rating;
 
     @Column(columnDefinition = "TEXT")
