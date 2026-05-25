@@ -2,8 +2,11 @@ spring:
   datasource:
     url: jdbc:mysql://localhost:3306/educonnect?useSSL=false&serverTimezone=Asia/Ho_Chi_Minh&allowPublicKeyRetrieval=true
     username: root
-    password: 
+    password: educonnect123
     driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
   jpa:
     hibernate:
       ddl-auto: validate
@@ -15,8 +18,8 @@ spring:
   mail:
     host: smtp.gmail.com
     port: 587
-    username: your_email@gmail.com
-    password: your_app_password
+    username: ${MAIL_USERNAME:noreply@educonnect.vn}
+    password: ${MAIL_PASSWORD:changeme}
     properties:
       mail.smtp.auth: true
       mail.smtp.starttls.enable: true
@@ -26,12 +29,17 @@ server:
 
 app:
   jwt:
-    secret: educonnect-super-secret-key-change-in-production-2026
-    expiration-ms: 86400000       # 1 day
-    refresh-expiration-ms: 604800000  # 7 days
-  frontend-url: http://localhost:3000
+    secret: ${APP_JWT_SECRET:educonnect-super-secret-key-change-in-production-2026}
+    expiration-ms: 86400000
+    refresh-expiration-ms: 604800000
+  frontend-url: ${APP_FRONTEND_URL:http://localhost:3000}
   platform-fee-percent: 10
+  payos:
+    client-id: ${PAYOS_CLIENT_ID:demo-client-id}
+    api-key: ${PAYOS_API_KEY:demo-api-key}
+    checksum-key: ${PAYOS_CHECKSUM_KEY:demo-checksum}
 
 logging:
   level:
     vn.educonnect: DEBUG
+    org.springframework.security: WARN

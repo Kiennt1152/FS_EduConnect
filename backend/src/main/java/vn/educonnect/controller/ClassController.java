@@ -2,17 +2,13 @@ package vn.educonnect.controller;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.*;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import vn.educonnect.dto.request.ClassListingRequest;
 import vn.educonnect.dto.response.ApiResponse;
-import vn.educonnect.entity.ClassApplication;
-import vn.educonnect.entity.ClassListing;
-import vn.educonnect.entity.User;
+import vn.educonnect.entity.*;
 import vn.educonnect.service.ClassService;
 
 import java.math.BigDecimal;
@@ -35,9 +31,9 @@ public class ClassController {
             @RequestParam(required = false) String mode,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
-        Pageable pageable = PageRequest.of(page, size);
         return ResponseEntity.ok(ApiResponse.ok(
-                classService.searchClasses(subject, city, district, gradeLevel, minFee, maxFee, mode, pageable)));
+                classService.searchClasses(subject, city, district, gradeLevel,
+                        minFee, maxFee, mode, PageRequest.of(page, size))));
     }
 
     @GetMapping("/{id}")
@@ -49,7 +45,8 @@ public class ClassController {
     public ResponseEntity<ApiResponse<ClassListing>> create(
             @Valid @RequestBody ClassListingRequest request,
             @AuthenticationPrincipal User currentUser) {
-        return ResponseEntity.ok(ApiResponse.ok("Đăng lớp thành công", classService.createClass(request, currentUser)));
+        return ResponseEntity.ok(ApiResponse.ok("Đăng lớp thành công",
+                classService.createClass(request, currentUser)));
     }
 
     @GetMapping("/my")
@@ -57,7 +54,8 @@ public class ClassController {
             @AuthenticationPrincipal User currentUser,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
-        return ResponseEntity.ok(ApiResponse.ok(classService.getMyClasses(currentUser, PageRequest.of(page, size))));
+        return ResponseEntity.ok(ApiResponse.ok(
+                classService.getMyClasses(currentUser, PageRequest.of(page, size))));
     }
 
     @PostMapping("/{classId}/apply")
@@ -84,7 +82,16 @@ public class ClassController {
     public ResponseEntity<ApiResponse<ClassApplication>> acceptApplication(
             @PathVariable Long applicationId,
             @AuthenticationPrincipal User currentUser) {
-        return ResponseEntity.ok(ApiResponse.ok("Chấp nhận ứng tuyển thành công",
+        return ResponseEntity.ok(ApiResponse.ok("Chấp nhận thành công",
                 classService.acceptApplication(applicationId, currentUser)));
+    }
+
+    @GetMapping("/my-applications")
+    public ResponseEntity<ApiResponse<Page<ClassApplication>>> myApplications(
+            @AuthenticationPrincipal User currentUser,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return ResponseEntity.ok(ApiResponse.ok(
+                classService.getMyApplications(currentUser, PageRequest.of(page, size))));
     }
 }

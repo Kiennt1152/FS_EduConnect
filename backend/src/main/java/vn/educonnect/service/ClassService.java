@@ -1,19 +1,13 @@
 package vn.educonnect.service;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.educonnect.dto.request.ClassListingRequest;
-import vn.educonnect.entity.ClassApplication;
-import vn.educonnect.entity.ClassListing;
-import vn.educonnect.entity.User;
-import vn.educonnect.exception.BadRequestException;
-import vn.educonnect.exception.ForbiddenException;
-import vn.educonnect.exception.ResourceNotFoundException;
-import vn.educonnect.repository.ClassApplicationRepository;
-import vn.educonnect.repository.ClassListingRepository;
+import vn.educonnect.entity.*;
+import vn.educonnect.exception.*;
+import vn.educonnect.repository.*;
 
 import java.math.BigDecimal;
 
@@ -26,8 +20,7 @@ public class ClassService {
     private final NotificationService notificationService;
 
     public Page<ClassListing> searchClasses(String subject, String city, String district,
-                                             String gradeLevel, BigDecimal minFee, BigDecimal maxFee,
-                                             String mode, Pageable pageable) {
+            String gradeLevel, BigDecimal minFee, BigDecimal maxFee, String mode, Pageable pageable) {
         ClassListing.TeachingMode teachingMode = null;
         if (mode != null) {
             try { teachingMode = ClassListing.TeachingMode.valueOf(mode.toUpperCase()); }
@@ -38,26 +31,26 @@ public class ClassService {
 
     public ClassListing getById(Long id) {
         return classRepo.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Class not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy lớp học"));
     }
 
     @Transactional
-    public ClassListing createClass(ClassListingRequest request, User currentUser) {
+    public ClassListing createClass(ClassListingRequest req, User currentUser) {
         ClassListing listing = ClassListing.builder()
                 .postedBy(currentUser)
-                .title(request.getTitle())
-                .description(request.getDescription())
-                .subject(request.getSubject())
-                .gradeLevel(request.getGradeLevel())
-                .teachingMode(request.getTeachingMode() != null ? request.getTeachingMode() : ClassListing.TeachingMode.BOTH)
-                .address(request.getAddress())
-                .district(request.getDistrict())
-                .city(request.getCity())
-                .sessionsPerWeek(request.getSessionsPerWeek() != null ? request.getSessionsPerWeek() : 2)
-                .sessionDurationMinutes(request.getSessionDurationMinutes() != null ? request.getSessionDurationMinutes() : 90)
-                .tuitionFee(request.getTuitionFee())
-                .feeType(request.getFeeType() != null ? request.getFeeType() : ClassListing.FeeType.PER_MONTH)
-                .startDate(request.getStartDate())
+                .title(req.getTitle())
+                .description(req.getDescription())
+                .subject(req.getSubject())
+                .gradeLevel(req.getGradeLevel())
+                .teachingMode(req.getTeachingMode() != null ? req.getTeachingMode() : ClassListing.TeachingMode.BOTH)
+                .address(req.getAddress())
+                .district(req.getDistrict())
+                .city(req.getCity())
+                .sessionsPerWeek(req.getSessionsPerWeek() != null ? req.getSessionsPerWeek() : 2)
+                .sessionDurationMinutes(req.getSessionDurationMinutes() != null ? req.getSessionDurationMinutes() : 90)
+                .tuitionFee(req.getTuitionFee())
+                .feeType(req.getFeeType() != null ? req.getFeeType() : ClassListing.FeeType.PER_MONTH)
+                .startDate(req.getStartDate())
                 .build();
         return classRepo.save(listing);
     }
@@ -66,20 +59,19 @@ public class ClassService {
     public ClassApplication applyToClass(Long classId, User tutor, String coverLetter, BigDecimal proposedFee) {
         ClassListing listing = getById(classId);
         if (listing.getStatus() != ClassListing.ClassStatus.OPEN) {
-            throw new BadRequestException("Class is not open for applications");
+            throw new BadRequestException("Lớp học không còn nhận ứng tuyển");
         }
         if (applicationRepo.existsByClassListingIdAndTutorId(classId, tutor.getId())) {
-            throw new BadRequestException("You have already applied to this class");
+            throw new BadRequestException("Bạn đã ứng tuyển lớp này rồi");
         }
-        ClassApplication application = ClassApplication.builder()
+        ClassApplication app = ClassApplication.builder()
                 .classListing(listing)
                 .tutor(tutor)
                 .coverLetter(coverLetter)
                 .proposedFee(proposedFee)
                 .build();
-        ClassApplication saved = applicationRepo.save(application);
+        ClassApplication saved = applicationRepo.save(app);
 
-        // Notify class owner
         notificationService.send(listing.getPostedBy(), "NEW_APPLICATION",
                 "Có gia sư mới ứng tuyển",
                 tutor.getFullName() + " đã ứng tuyển vào lớp: " + listing.getTitle(),
@@ -89,22 +81,22 @@ public class ClassService {
 
     @Transactional
     public ClassApplication acceptApplication(Long applicationId, User currentUser) {
-        ClassApplication application = applicationRepo.findById(applicationId)
-                .orElseThrow(() -> new ResourceNotFoundException("Application not found"));
-        ClassListing listing = application.getClassListing();
+        ClassApplication app = applicationRepo.findById(applicationId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đơn ứng tuyển"));
+        ClassListing listing = app.getClassListing();
 
         if (!listing.getPostedBy().getId().equals(currentUser.getId())) {
-            throw new ForbiddenException("Not authorized");
+            throw new ForbiddenException("Không có quyền thực hiện");
         }
-        application.setStatus(ClassApplication.ApplicationStatus.ACCEPTED);
+        app.setStatus(ClassApplication.ApplicationStatus.ACCEPTED);
         listing.setStatus(ClassListing.ClassStatus.ASSIGNED);
         classRepo.save(listing);
 
-        notificationService.send(application.getTutor(), "APPLICATION_ACCEPTED",
+        notificationService.send(app.getTutor(), "APPLICATION_ACCEPTED",
                 "Đơn ứng tuyển được chấp nhận",
                 "Bạn đã được chấp nhận dạy lớp: " + listing.getTitle(),
                 listing.getId(), "CLASS");
-        return applicationRepo.save(application);
+        return applicationRepo.save(app);
     }
 
     public Page<ClassListing> getMyClasses(User user, Pageable pageable) {
@@ -114,8 +106,12 @@ public class ClassService {
     public Page<ClassApplication> getApplicationsForClass(Long classId, User currentUser, Pageable pageable) {
         ClassListing listing = getById(classId);
         if (!listing.getPostedBy().getId().equals(currentUser.getId())) {
-            throw new ForbiddenException("Not authorized");
+            throw new ForbiddenException("Không có quyền xem");
         }
         return applicationRepo.findByClassListingId(classId, pageable);
+    }
+
+    public Page<ClassApplication> getMyApplications(User tutor, Pageable pageable) {
+        return applicationRepo.findByTutorId(tutor.getId(), pageable);
     }
 }

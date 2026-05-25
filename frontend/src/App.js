@@ -12,6 +12,8 @@ import TutorDetailPage from './pages/TutorDetailPage';
 import DashboardPage from './pages/DashboardPage';
 import PostClassPage from './pages/PostClassPage';
 import NotificationsPage from './pages/NotificationsPage';
+import ChatPage from './pages/ChatPage';
+import PaymentPage from './pages/PaymentPage';
 import AdminDashboardPage from './pages/AdminDashboardPage';
 
 const PrivateRoute = ({ children, roles }) => {
@@ -32,18 +34,16 @@ export default function App() {
         <Route path="classes/:id" element={<ClassDetailPage />} />
         <Route path="tutors" element={<TutorSearchPage />} />
         <Route path="tutors/:id" element={<TutorDetailPage />} />
-        <Route path="dashboard" element={
-          <PrivateRoute><DashboardPage /></PrivateRoute>
-        } />
+        <Route path="dashboard" element={<PrivateRoute><DashboardPage /></PrivateRoute>} />
         <Route path="post-class" element={
-          <PrivateRoute roles={['CLIENT', 'PROVIDER']}><PostClassPage /></PrivateRoute>
-        } />
-        <Route path="notifications" element={
-          <PrivateRoute><NotificationsPage /></PrivateRoute>
-        } />
+          <PrivateRoute roles={['CLIENT','PROVIDER']}><PostClassPage /></PrivateRoute>
+        }/>
+        <Route path="notifications" element={<PrivateRoute><NotificationsPage /></PrivateRoute>} />
+        <Route path="chat" element={<PrivateRoute><ChatPage /></PrivateRoute>} />
+        <Route path="payment" element={<PrivateRoute><PaymentPage /></PrivateRoute>} />
         <Route path="admin" element={
           <PrivateRoute roles={['ADMIN']}><AdminDashboardPage /></PrivateRoute>
-        } />
+        }/>
       </Route>
     </Routes>
   );

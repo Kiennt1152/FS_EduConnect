@@ -1,5 +1,5 @@
--- EduConnect Database Schema
--- MySQL 8.0+
+-- EduConnect Database Schema v2
+-- MySQL 8.0+ | Updated per Report 2 requirements
 
 CREATE DATABASE IF NOT EXISTS educonnect CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE educonnect;
@@ -107,7 +107,7 @@ CREATE TABLE provider_profiles (
 -- =============================================
 CREATE TABLE class_listings (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
-    posted_by BIGINT NOT NULL COMMENT 'user_id of CLIENT or PROVIDER',
+    posted_by BIGINT NOT NULL,
     title VARCHAR(255) NOT NULL,
     description TEXT,
     subject VARCHAR(100) NOT NULL,
@@ -141,7 +141,7 @@ CREATE TABLE class_applications (
 );
 
 -- =============================================
--- ESCROW TRANSACTIONS
+-- ESCROW & PAYMENT (WBS 5 - VietQR/PayOS)
 -- =============================================
 CREATE TABLE wallets (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -151,23 +151,38 @@ CREATE TABLE wallets (
     FOREIGN KEY (user_id) REFERENCES users(id)
 );
 
+CREATE TABLE payment_orders (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT NOT NULL,
+    order_code VARCHAR(100) NOT NULL UNIQUE,
+    amount DECIMAL(12,2) NOT NULL,
+    description VARCHAR(255),
+    status ENUM('PENDING','PAID','CANCELLED','EXPIRED') DEFAULT 'PENDING',
+    payment_method ENUM('PAYOS','VIETQR','WALLET') DEFAULT 'PAYOS',
+    payos_checkout_url VARCHAR(500),
+    payos_qr_code TEXT,
+    paid_at TIMESTAMP NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
 CREATE TABLE escrow_transactions (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     class_id BIGINT NOT NULL,
-    payer_id BIGINT NOT NULL COMMENT 'CLIENT user_id',
-    payee_id BIGINT NOT NULL COMMENT 'TUTOR or PROVIDER user_id',
+    payer_id BIGINT NOT NULL,
+    payee_id BIGINT NOT NULL,
     amount DECIMAL(12,2) NOT NULL,
     platform_fee DECIMAL(12,2) DEFAULT 0.00,
     status ENUM('PENDING','HELD','RELEASED','REFUNDED','DISPUTED') DEFAULT 'PENDING',
-    payment_method VARCHAR(50),
-    payment_ref VARCHAR(255),
+    payment_order_id BIGINT NULL,
     held_at TIMESTAMP NULL,
     released_at TIMESTAMP NULL,
     refunded_at TIMESTAMP NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (class_id) REFERENCES class_listings(id),
     FOREIGN KEY (payer_id) REFERENCES users(id),
-    FOREIGN KEY (payee_id) REFERENCES users(id)
+    FOREIGN KEY (payee_id) REFERENCES users(id),
+    FOREIGN KEY (payment_order_id) REFERENCES payment_orders(id)
 );
 
 CREATE TABLE escrow_disputes (
@@ -186,7 +201,7 @@ CREATE TABLE escrow_disputes (
 );
 
 -- =============================================
--- REVIEWS & REPUTATION
+-- REVIEWS & REPUTATION (WBS 4)
 -- =============================================
 CREATE TABLE reviews (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -203,7 +218,7 @@ CREATE TABLE reviews (
 );
 
 -- =============================================
--- CHAT & NOTIFICATIONS
+-- CHAT SYSTEM (WBS 3.1 - Internal Chat)
 -- =============================================
 CREATE TABLE conversations (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -221,12 +236,16 @@ CREATE TABLE messages (
     conversation_id BIGINT NOT NULL,
     sender_id BIGINT NOT NULL,
     content TEXT NOT NULL,
+    message_type ENUM('TEXT','IMAGE','FILE') DEFAULT 'TEXT',
     is_read BOOLEAN DEFAULT FALSE,
     sent_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (conversation_id) REFERENCES conversations(id) ON DELETE CASCADE,
     FOREIGN KEY (sender_id) REFERENCES users(id)
 );
 
+-- =============================================
+-- NOTIFICATIONS (WBS 3.2)
+-- =============================================
 CREATE TABLE notifications (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     user_id BIGINT NOT NULL,
@@ -234,10 +253,57 @@ CREATE TABLE notifications (
     title VARCHAR(255) NOT NULL,
     body TEXT,
     is_read BOOLEAN DEFAULT FALSE,
-    reference_id BIGINT NULL COMMENT 'ID of related entity',
+    reference_id BIGINT NULL,
     reference_type VARCHAR(50) NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+-- =============================================
+-- AUDIT LOG (WBS 8.3 - Activity Tracking)
+-- =============================================
+CREATE TABLE audit_logs (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT NULL,
+    action VARCHAR(100) NOT NULL,
+    entity_type VARCHAR(50),
+    entity_id BIGINT NULL,
+    old_value JSON NULL,
+    new_value JSON NULL,
+    ip_address VARCHAR(45),
+    user_agent VARCHAR(500),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+);
+
+-- =============================================
+-- FAQ CHATBOT (WBS 6.1)
+-- =============================================
+CREATE TABLE faq_items (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    question VARCHAR(500) NOT NULL,
+    answer TEXT NOT NULL,
+    category VARCHAR(100),
+    keywords VARCHAR(500),
+    is_active BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE chatbot_sessions (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT NULL,
+    session_token VARCHAR(255) NOT NULL UNIQUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    last_activity TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+CREATE TABLE chatbot_messages (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    session_id BIGINT NOT NULL,
+    role ENUM('USER','BOT') NOT NULL,
+    content TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (session_id) REFERENCES chatbot_sessions(id) ON DELETE CASCADE
 );
 
 -- =============================================
@@ -249,3 +315,6 @@ CREATE INDEX idx_class_status ON class_listings(status);
 CREATE INDEX idx_tutor_verify ON tutor_profiles(verification_status);
 CREATE INDEX idx_notifications_user ON notifications(user_id, is_read);
 CREATE INDEX idx_messages_conv ON messages(conversation_id, sent_at);
+CREATE INDEX idx_audit_user ON audit_logs(user_id, created_at);
+CREATE INDEX idx_audit_entity ON audit_logs(entity_type, entity_id);
+CREATE INDEX idx_payment_order ON payment_orders(order_code, status);

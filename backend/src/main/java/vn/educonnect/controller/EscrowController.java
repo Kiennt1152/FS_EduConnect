@@ -5,8 +5,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import vn.educonnect.dto.response.ApiResponse;
-import vn.educonnect.entity.EscrowTransaction;
-import vn.educonnect.entity.User;
+import vn.educonnect.entity.*;
 import vn.educonnect.service.EscrowService;
 
 @RestController
@@ -16,19 +15,19 @@ public class EscrowController {
 
     private final EscrowService escrowService;
 
-    @PatchMapping("/{transactionId}/release")
+    @PatchMapping("/{id}/release")
     public ResponseEntity<ApiResponse<EscrowTransaction>> release(
-            @PathVariable Long transactionId,
+            @PathVariable Long id,
             @AuthenticationPrincipal User currentUser) {
         return ResponseEntity.ok(ApiResponse.ok("Giải ngân thành công",
-                escrowService.releaseEscrow(transactionId, currentUser)));
+                escrowService.releaseEscrow(id, currentUser)));
     }
 
-    @PatchMapping("/{transactionId}/refund")
+    @PatchMapping("/{id}/refund")
     public ResponseEntity<ApiResponse<EscrowTransaction>> refund(
-            @PathVariable Long transactionId,
+            @PathVariable Long id,
             @AuthenticationPrincipal User currentUser) {
         return ResponseEntity.ok(ApiResponse.ok("Hoàn tiền thành công",
-                escrowService.refundEscrow(transactionId, currentUser)));
+                escrowService.refundEscrow(id, currentUser)));
     }
 }

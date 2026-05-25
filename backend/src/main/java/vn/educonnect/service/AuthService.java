@@ -1,20 +1,15 @@
 package vn.educonnect.service;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.authentication.*;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import vn.educonnect.dto.request.LoginRequest;
-import vn.educonnect.dto.request.RegisterRequest;
-import vn.educonnect.dto.response.AuthResponse;
-import vn.educonnect.dto.response.UserResponse;
-import vn.educonnect.entity.User;
-import vn.educonnect.entity.Wallet;
+import vn.educonnect.dto.request.*;
+import vn.educonnect.dto.response.*;
+import vn.educonnect.entity.*;
 import vn.educonnect.exception.BadRequestException;
-import vn.educonnect.repository.UserRepository;
-import vn.educonnect.repository.WalletRepository;
+import vn.educonnect.repository.*;
 import vn.educonnect.security.JwtTokenProvider;
 
 @Service
@@ -30,7 +25,7 @@ public class AuthService {
     @Transactional
     public AuthResponse register(RegisterRequest request) {
         if (userRepository.existsByEmail(request.getEmail())) {
-            throw new BadRequestException("Email already in use");
+            throw new BadRequestException("Email đã được sử dụng");
         }
         User user = User.builder()
                 .email(request.getEmail())
@@ -43,17 +38,10 @@ public class AuthService {
                 .build();
         userRepository.save(user);
 
-        // Create wallet for new user
-        Wallet wallet = Wallet.builder().user(user).build();
-        walletRepository.save(wallet);
+        // Tạo ví cho user mới
+        walletRepository.save(Wallet.builder().user(user).build());
 
-        String accessToken = tokenProvider.generateAccessToken(user);
-        String refreshToken = tokenProvider.generateRefreshToken(user);
-        return AuthResponse.builder()
-                .accessToken(accessToken)
-                .refreshToken(refreshToken)
-                .user(UserResponse.from(user))
-                .build();
+        return buildAuthResponse(user);
     }
 
     public AuthResponse login(LoginRequest request) {
@@ -61,12 +49,14 @@ public class AuthService {
                 new UsernamePasswordAuthenticationToken(request.getEmail(), request.getPassword())
         );
         User user = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> new BadRequestException("User not found"));
-        String accessToken = tokenProvider.generateAccessToken(user);
-        String refreshToken = tokenProvider.generateRefreshToken(user);
+                .orElseThrow(() -> new BadRequestException("Không tìm thấy tài khoản"));
+        return buildAuthResponse(user);
+    }
+
+    private AuthResponse buildAuthResponse(User user) {
         return AuthResponse.builder()
-                .accessToken(accessToken)
-                .refreshToken(refreshToken)
+                .accessToken(tokenProvider.generateAccessToken(user))
+                .refreshToken(tokenProvider.generateRefreshToken(user))
                 .user(UserResponse.from(user))
                 .build();
     }

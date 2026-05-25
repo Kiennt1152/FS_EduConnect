@@ -5,10 +5,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.educonnect.entity.*;
-import vn.educonnect.exception.BadRequestException;
-import vn.educonnect.exception.ResourceNotFoundException;
-import vn.educonnect.repository.EscrowTransactionRepository;
-import vn.educonnect.repository.WalletRepository;
+import vn.educonnect.exception.*;
+import vn.educonnect.repository.*;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -22,22 +20,20 @@ public class EscrowService {
     private final WalletRepository walletRepo;
     private final NotificationService notificationService;
 
-    @Value("${app.platform-fee-percent}")
+    @Value("${app.platform-fee-percent:10}")
     private int platformFeePercent;
 
     @Transactional
     public EscrowTransaction createEscrow(ClassListing classListing, User payer, User payee, BigDecimal amount) {
         Wallet payerWallet = walletRepo.findByUserId(payer.getId())
-                .orElseThrow(() -> new ResourceNotFoundException("Wallet not found"));
-
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy ví"));
         if (payerWallet.getBalance().compareTo(amount) < 0) {
-            throw new BadRequestException("Insufficient balance");
+            throw new BadRequestException("Số dư không đủ. Vui lòng nạp thêm tiền.");
         }
 
         BigDecimal fee = amount.multiply(BigDecimal.valueOf(platformFeePercent))
                 .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
 
-        // Deduct from payer wallet
         payerWallet.setBalance(payerWallet.getBalance().subtract(amount));
         walletRepo.save(payerWallet);
 
@@ -53,8 +49,8 @@ public class EscrowService {
         EscrowTransaction saved = escrowRepo.save(tx);
 
         notificationService.send(payee, "ESCROW_HELD",
-                "Tiền học phí đã được giữ",
-                String.format("Học phí %.0f VNĐ đang được giữ trong hệ thống", amount),
+                "Học phí đã được giữ an toàn",
+                String.format("%.0f VNĐ đang được giữ trong hệ thống Escrow", amount),
                 saved.getId(), "ESCROW");
         return saved;
     }
@@ -62,20 +58,18 @@ public class EscrowService {
     @Transactional
     public EscrowTransaction releaseEscrow(Long transactionId, User requestedBy) {
         EscrowTransaction tx = escrowRepo.findById(transactionId)
-                .orElseThrow(() -> new ResourceNotFoundException("Transaction not found"));
-
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy giao dịch"));
         if (tx.getStatus() != EscrowTransaction.EscrowStatus.HELD) {
-            throw new BadRequestException("Transaction is not in HELD status");
+            throw new BadRequestException("Giao dịch không ở trạng thái HELD");
         }
-        // Only payer or admin can release
         if (!tx.getPayer().getId().equals(requestedBy.getId())
                 && requestedBy.getRole() != User.Role.ADMIN) {
-            throw new BadRequestException("Not authorized to release escrow");
+            throw new ForbiddenException("Không có quyền giải ngân");
         }
 
         BigDecimal netAmount = tx.getAmount().subtract(tx.getPlatformFee());
         Wallet payeeWallet = walletRepo.findByUserId(tx.getPayee().getId())
-                .orElseThrow(() -> new ResourceNotFoundException("Payee wallet not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy ví người nhận"));
         payeeWallet.setBalance(payeeWallet.getBalance().add(netAmount));
         walletRepo.save(payeeWallet);
 
@@ -92,15 +86,14 @@ public class EscrowService {
     @Transactional
     public EscrowTransaction refundEscrow(Long transactionId, User admin) {
         EscrowTransaction tx = escrowRepo.findById(transactionId)
-                .orElseThrow(() -> new ResourceNotFoundException("Transaction not found"));
-
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy giao dịch"));
         if (tx.getStatus() != EscrowTransaction.EscrowStatus.HELD
                 && tx.getStatus() != EscrowTransaction.EscrowStatus.DISPUTED) {
-            throw new BadRequestException("Cannot refund this transaction");
+            throw new BadRequestException("Không thể hoàn tiền giao dịch này");
         }
 
         Wallet payerWallet = walletRepo.findByUserId(tx.getPayer().getId())
-                .orElseThrow(() -> new ResourceNotFoundException("Payer wallet not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy ví người trả"));
         payerWallet.setBalance(payerWallet.getBalance().add(tx.getAmount()));
         walletRepo.save(payerWallet);
 

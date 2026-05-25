@@ -1,13 +1,11 @@
 package vn.educonnect.service;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.*;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import vn.educonnect.entity.Notification;
-import vn.educonnect.entity.User;
+import vn.educonnect.entity.*;
 import vn.educonnect.repository.NotificationRepository;
 
 @Service
@@ -29,12 +27,9 @@ public class NotificationService {
                 .build();
         notificationRepository.save(notification);
 
-        // Push via WebSocket
+        // Push real-time qua WebSocket
         messagingTemplate.convertAndSendToUser(
-                user.getEmail(),
-                "/queue/notifications",
-                notification
-        );
+                user.getEmail(), "/queue/notifications", notification);
     }
 
     public Page<Notification> getNotifications(Long userId, Pageable pageable) {

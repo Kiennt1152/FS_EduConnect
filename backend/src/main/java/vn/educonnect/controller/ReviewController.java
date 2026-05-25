@@ -1,14 +1,12 @@
 package vn.educonnect.controller;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.*;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import vn.educonnect.dto.response.ApiResponse;
-import vn.educonnect.entity.Review;
-import vn.educonnect.entity.User;
+import vn.educonnect.entity.*;
 import vn.educonnect.service.ReviewService;
 
 @RestController
@@ -34,6 +32,7 @@ public class ReviewController {
             @PathVariable Long userId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
-        return ResponseEntity.ok(ApiResponse.ok(reviewService.getReviewsForUser(userId, PageRequest.of(page, size))));
+        return ResponseEntity.ok(ApiResponse.ok(
+                reviewService.getReviewsForUser(userId, PageRequest.of(page, size))));
     }
 }

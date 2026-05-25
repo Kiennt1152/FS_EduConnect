@@ -29,4 +29,6 @@ public interface TutorProfileRepository extends JpaRepository<TutorProfile, Long
         @Param("maxRate") BigDecimal maxRate,
         Pageable pageable
     );
+
+    long countByVerificationStatus(TutorProfile.VerificationStatus status);
 }

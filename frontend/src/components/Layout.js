@@ -6,6 +6,7 @@ import { addNotification, setUnreadCount } from '../store/notificationSlice';
 import { connectWebSocket, disconnectWebSocket } from '../services/websocket';
 import api from '../services/api';
 import styles from './Layout.module.css';
+import ChatbotWidget from './ChatbotWidget';
 
 export default function Layout() {
   const { user, token } = useSelector(s => s.auth);
@@ -15,12 +16,9 @@ export default function Layout() {
 
   useEffect(() => {
     if (token && user) {
-      // Fetch unread count
-      api.get('/notifications/unread-count').then(res => {
-        dispatch(setUnreadCount(res.data.data.count));
-      }).catch(() => {});
-
-      // Connect WebSocket
+      api.get('/notifications/unread-count')
+        .then(res => dispatch(setUnreadCount(res.data.data.count)))
+        .catch(() => {});
       connectWebSocket(user.email, (notification) => {
         dispatch(addNotification(notification));
       });
@@ -40,17 +38,20 @@ export default function Layout() {
         <div className={styles.navLinks}>
           <Link to="/classes">Tìm lớp học</Link>
           <Link to="/tutors">Tìm gia sư</Link>
-          {user?.role === 'CLIENT' || user?.role === 'PROVIDER' ? (
+          {(user?.role === 'CLIENT' || user?.role === 'PROVIDER') && (
             <Link to="/post-class">Đăng lớp</Link>
-          ) : null}
+          )}
         </div>
         <div className={styles.navRight}>
           {token ? (
             <>
-              <Link to="/notifications" className={styles.notifBell}>
-                🔔 {unreadCount > 0 && <span className={styles.badge}>{unreadCount}</span>}
+              <Link to="/chat" className={styles.navIcon} title="Tin nhắn">💬</Link>
+              <Link to="/notifications" className={styles.notifBell} title="Thông báo">
+                🔔{unreadCount > 0 && <span className={styles.badge}>{unreadCount}</span>}
               </Link>
-              <Link to="/dashboard">{user?.fullName}</Link>
+              <Link to="/payment" className={styles.navIcon} title="Ví tiền">💰</Link>
+              <Link to="/dashboard" className={styles.userName}>{user?.fullName}</Link>
+              {user?.role === 'ADMIN' && <Link to="/admin" className={styles.adminLink}>⚙️ Admin</Link>}
               <button onClick={handleLogout} className={styles.btnLogout}>Đăng xuất</button>
             </>
           ) : (
@@ -61,12 +62,17 @@ export default function Layout() {
           )}
         </div>
       </nav>
+
       <main className={styles.main}>
         <Outlet />
       </main>
+
       <footer className={styles.footer}>
-        <p>© 2026 EduConnect - Hệ sinh thái kết nối gia sư</p>
+        <p>© 2026 EduConnect – Hệ sinh thái kết nối gia sư | SEP490_G101</p>
       </footer>
+
+      {/* Chatbot widget luôn hiển thị */}
+      <ChatbotWidget />
     </div>
   );
 }

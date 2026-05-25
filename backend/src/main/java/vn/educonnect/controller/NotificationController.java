@@ -1,14 +1,12 @@
 package vn.educonnect.controller;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.*;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import vn.educonnect.dto.response.ApiResponse;
-import vn.educonnect.entity.Notification;
-import vn.educonnect.entity.User;
+import vn.educonnect.entity.*;
 import vn.educonnect.service.NotificationService;
 
 import java.util.Map;
@@ -30,13 +28,15 @@ public class NotificationController {
     }
 
     @GetMapping("/unread-count")
-    public ResponseEntity<ApiResponse<Map<String, Long>>> unreadCount(@AuthenticationPrincipal User currentUser) {
-        return ResponseEntity.ok(ApiResponse.ok(Map.of("count", notificationService.countUnread(currentUser.getId()))));
+    public ResponseEntity<ApiResponse<Map<String, Long>>> unreadCount(
+            @AuthenticationPrincipal User currentUser) {
+        return ResponseEntity.ok(ApiResponse.ok(
+                Map.of("count", notificationService.countUnread(currentUser.getId()))));
     }
 
     @PatchMapping("/read-all")
     public ResponseEntity<ApiResponse<Void>> markAllRead(@AuthenticationPrincipal User currentUser) {
         notificationService.markAllRead(currentUser.getId());
-        return ResponseEntity.ok(ApiResponse.ok("Đã đánh dấu tất cả là đã đọc", null));
+        return ResponseEntity.ok(ApiResponse.ok("Đã đánh dấu tất cả đã đọc", null));
     }
 }

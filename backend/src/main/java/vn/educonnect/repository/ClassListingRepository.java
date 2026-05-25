@@ -35,4 +35,5 @@ public interface ClassListingRepository extends JpaRepository<ClassListing, Long
     );
 
     Page<ClassListing> findByPostedByIdOrderByCreatedAtDesc(Long userId, Pageable pageable);
+    long countByStatus(ClassListing.ClassStatus status);
 }

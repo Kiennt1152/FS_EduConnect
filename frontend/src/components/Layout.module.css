@@ -11,41 +11,43 @@
   position: sticky;
   top: 0;
   z-index: 100;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
 }
 
-.brand { font-size: 1.4rem; font-weight: 700; color: white; }
+.brand { font-size: 1.4rem; font-weight: 700; color: white; white-space: nowrap; }
 
 .navLinks { display: flex; gap: 1.5rem; flex: 1; }
 .navLinks a { color: rgba(255,255,255,0.9); font-size: 0.95rem; transition: color 0.2s; }
 .navLinks a:hover { color: white; }
 
-.navRight { display: flex; align-items: center; gap: 1rem; }
+.navRight { display: flex; align-items: center; gap: 0.8rem; }
 .navRight a { color: rgba(255,255,255,0.9); font-size: 0.9rem; }
 
+.navIcon { font-size: 1.2rem; }
 .notifBell { position: relative; font-size: 1.2rem; }
 .badge {
-  position: absolute;
-  top: -6px; right: -8px;
-  background: #ea4335;
-  color: white;
-  border-radius: 50%;
-  width: 18px; height: 18px;
-  font-size: 0.65rem;
-  display: flex; align-items: center; justify-content: center;
+  position: absolute; top: -6px; right: -8px;
+  background: #ea4335; color: white;
+  border-radius: 50%; width: 18px; height: 18px;
+  font-size: 0.65rem; display: flex; align-items: center; justify-content: center;
 }
 
-.btnLogin, .btnRegister {
-  padding: 0.4rem 1rem;
-  border-radius: 4px;
-  font-size: 0.9rem;
-  cursor: pointer;
-  border: none;
+.userName { font-weight: 500; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adminLink { background: rgba(255,255,255,0.2); padding: 0.3rem 0.6rem; border-radius: 4px; font-size: 0.85rem; }
+
+.btnLogin {
+  padding: 0.4rem 1rem; border-radius: 4px; font-size: 0.9rem;
+  background: transparent; border: 1px solid white; color: white;
 }
-.btnLogin { background: transparent; border: 1px solid white; color: white; }
-.btnRegister { background: white; color: #1a73e8; font-weight: 600; }
-.btnLogout { background: transparent; border: 1px solid rgba(255,255,255,0.5); color: white; padding: 0.3rem 0.8rem; border-radius: 4px; cursor: pointer; }
+.btnRegister {
+  padding: 0.4rem 1rem; border-radius: 4px; font-size: 0.9rem;
+  background: white; color: #1a73e8; font-weight: 600;
+}
+.btnLogout {
+  background: transparent; border: 1px solid rgba(255,255,255,0.5);
+  color: white; padding: 0.3rem 0.8rem; border-radius: 4px; cursor: pointer; font-size: 0.85rem;
+}
 
 .main { flex: 1; padding: 2rem; max-width: 1200px; margin: 0 auto; width: 100%; }
 
-.footer { background: #333; color: #aaa; text-align: center; padding: 1rem; font-size: 0.85rem; }
+.footer { background: #2d2d2d; color: #aaa; text-align: center; padding: 1rem; font-size: 0.85rem; }

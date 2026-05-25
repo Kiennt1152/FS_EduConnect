@@ -4,10 +4,8 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import vn.educonnect.dto.request.LoginRequest;
-import vn.educonnect.dto.request.RegisterRequest;
-import vn.educonnect.dto.response.ApiResponse;
-import vn.educonnect.dto.response.AuthResponse;
+import vn.educonnect.dto.request.*;
+import vn.educonnect.dto.response.*;
 import vn.educonnect.service.AuthService;
 
 @RestController
