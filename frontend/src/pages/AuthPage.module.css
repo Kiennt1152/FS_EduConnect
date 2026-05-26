@@ -1,0 +1,36 @@
+.container { display: flex; justify-content: center; align-items: center; min-height: 70vh; }
+
+.card {
+  background: white; border-radius: 16px; padding: 2.5rem;
+  width: 100%; max-width: 440px;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.1);
+}
+.logo { text-align: center; font-size: 2.5rem; margin-bottom: 0.5rem; }
+.card h2 { text-align: center; color: #1a73e8; margin-bottom: 1.5rem; font-size: 1.3rem; }
+
+.field { margin-bottom: 1.1rem; }
+.field label { display: block; font-size: 0.88rem; font-weight: 500; color: #555; margin-bottom: 0.35rem; }
+.field input, .field select {
+  width: 100%; padding: 0.7rem 1rem; border: 1px solid #ddd;
+  border-radius: 8px; font-size: 0.95rem; outline: none; transition: border-color 0.2s;
+}
+.field input:focus, .field select:focus { border-color: #1a73e8; }
+.error { color: #ea4335; font-size: 0.78rem; margin-top: 0.25rem; display: block; }
+
+.btnSubmit {
+  width: 100%; padding: 0.85rem; background: #1a73e8; color: white;
+  border: none; border-radius: 8px; font-size: 1rem; font-weight: 600;
+  cursor: pointer; margin-top: 0.5rem; transition: background 0.2s;
+}
+.btnSubmit:hover { background: #1557b0; }
+.btnSubmit:disabled { background: #aaa; cursor: not-allowed; }
+
+.switchLink { text-align: center; margin-top: 1.2rem; font-size: 0.9rem; color: #666; }
+.switchLink a { color: #1a73e8; font-weight: 500; }
+
+.demoAccounts {
+  margin-top: 1.5rem; padding: 1rem; background: #f8f9fa;
+  border-radius: 8px; font-size: 0.8rem; color: #666;
+}
+.demoAccounts p { font-weight: 600; margin-bottom: 0.5rem; color: #555; }
+.demoGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.3rem; }

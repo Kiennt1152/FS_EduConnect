@@ -1,0 +1,50 @@
+.container { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 1.5rem; }
+.loading { text-align: center; padding: 3rem; color: #999; }
+
+.header {
+  display: flex; justify-content: space-between; align-items: center;
+  background: white; border-radius: 12px; padding: 1.5rem 2rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+}
+.header h2 { font-size: 1.3rem; color: #222; margin-bottom: 0.4rem; }
+.roleBadge { background: #e8f0fe; color: #1a73e8; padding: 0.2rem 0.7rem; border-radius: 20px; font-size: 0.82rem; font-weight: 500; }
+
+.walletCard {
+  background: linear-gradient(135deg, #1a73e8, #0d47a1);
+  color: white; border-radius: 10px; padding: 1rem 1.5rem; text-align: right; min-width: 180px;
+}
+.walletCard p { font-size: 0.82rem; opacity: 0.85; }
+.walletCard h3 { font-size: 1.3rem; margin: 0.2rem 0; }
+.walletCard h3 span { font-size: 0.85rem; font-weight: 400; }
+.topupLink { color: rgba(255,255,255,0.85); font-size: 0.82rem; border-bottom: 1px solid rgba(255,255,255,0.4); }
+
+.actions { display: flex; gap: 0.8rem; flex-wrap: wrap; }
+.actionBtn {
+  padding: 0.6rem 1.2rem; background: #1a73e8; color: white;
+  border-radius: 8px; font-size: 0.9rem; font-weight: 500; transition: background 0.2s;
+}
+.actionBtn:hover { background: #1557b0; }
+
+.section { background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.07); }
+.sectionHeader { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.2rem; }
+.sectionHeader h3 { color: #333; }
+.sectionLink { color: #1a73e8; font-size: 0.88rem; }
+
+.empty { text-align: center; padding: 2rem; color: #999; }
+.empty p { margin-bottom: 1rem; }
+.emptyBtn {
+  display: inline-block; padding: 0.6rem 1.4rem; background: #1a73e8;
+  color: white; border-radius: 8px; font-size: 0.9rem;
+}
+
+.classGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; }
+.classCard {
+  border: 1px solid #eee; border-radius: 10px; padding: 1rem;
+  display: block; color: inherit; transition: box-shadow 0.2s;
+}
+.classCard:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.1); }
+.classTop { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem; }
+.subjectTag { background: #e8f0fe; color: #1a73e8; padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.78rem; font-weight: 600; }
+.statusDot { color: white; padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.72rem; font-weight: 600; }
+.classCard h4 { font-size: 0.92rem; color: #222; margin-bottom: 0.4rem; line-height: 1.4; }
+.classCard p { font-size: 0.82rem; color: #666; margin-bottom: 0.2rem; }

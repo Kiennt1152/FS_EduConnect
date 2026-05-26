@@ -11,19 +11,18 @@ services:
     environment:
       MYSQL_ROOT_PASSWORD: educonnect123
       MYSQL_DATABASE: educonnect
-      MYSQL_USER: eduuser
-      MYSQL_PASSWORD: edupass123
     ports:
-      - "3306:3306"
+      - "3307:3306"          # 3307 để không đụng MySQL local đang chạy
     volumes:
       - mysql_data:/var/lib/mysql
       - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
       - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-peduconnect123"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-peduconnect123"]
       interval: 10s
       timeout: 5s
-      retries: 10
+      retries: 15
+      start_period: 30s
 
   # =============================================
   # Spring Boot Backend
@@ -38,10 +37,11 @@ services:
       - "8080:8080"
     environment:
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/educonnect?useSSL=false&serverTimezone=Asia/Ho_Chi_Minh&allowPublicKeyRetrieval=true
-      SPRING_DATASOURCE_USERNAME: eduuser
-      SPRING_DATASOURCE_PASSWORD: edupass123
-      APP_JWT_SECRET: educonnect-super-secret-key-change-in-production-2026
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: educonnect123
+      APP_JWT_SECRET: educonnect-super-secret-key-2026
       APP_FRONTEND_URL: http://localhost:3000
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
     depends_on:
       mysql:
         condition: service_healthy

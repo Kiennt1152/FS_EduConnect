@@ -1,22 +1,18 @@
 package vn.educonnect.controller;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.*;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import vn.educonnect.dto.response.ApiResponse;
-import vn.educonnect.entity.AuditLog;
-import vn.educonnect.entity.TutorProfile;
-import vn.educonnect.entity.User;
-import vn.educonnect.exception.ResourceNotFoundException;
-import vn.educonnect.repository.TutorProfileRepository;
-import vn.educonnect.repository.UserRepository;
+import vn.educonnect.entity.*;
+import vn.educonnect.service.AdminService;
 import vn.educonnect.service.AnalyticsService;
 import vn.educonnect.service.AuditLogService;
+import vn.educonnect.service.TutorService;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -26,8 +22,8 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class AdminController {
 
-    private final TutorProfileRepository tutorProfileRepository;
-    private final UserRepository userRepository;
+    private final AdminService adminService;
+    private final TutorService tutorService;
     private final AnalyticsService analyticsService;
     private final AuditLogService auditLogService;
 
@@ -40,11 +36,7 @@ public class AdminController {
     /** WBS 8.1 - Danh sách gia sư chờ xác minh */
     @GetMapping("/tutors/pending")
     public ResponseEntity<ApiResponse<List<TutorProfile>>> getPendingTutors() {
-        List<TutorProfile> pending = tutorProfileRepository.findAll()
-                .stream()
-                .filter(t -> t.getVerificationStatus() == TutorProfile.VerificationStatus.PENDING)
-                .toList();
-        return ResponseEntity.ok(ApiResponse.ok(pending));
+        return ResponseEntity.ok(ApiResponse.ok(tutorService.getPendingVerification()));
     }
 
     /** WBS 8.1 - Xác minh / từ chối gia sư */
@@ -52,18 +44,10 @@ public class AdminController {
     public ResponseEntity<ApiResponse<TutorProfile>> verifyTutor(
             @PathVariable Long id,
             @RequestBody Map<String, String> body,
-            @AuthenticationPrincipal org.springframework.security.core.annotation.AuthenticationPrincipal User admin) {
-        TutorProfile profile = tutorProfileRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Tutor not found"));
-
-        String status = body.get("status");
-        profile.setVerificationStatus(TutorProfile.VerificationStatus.valueOf(status));
-        if ("VERIFIED".equals(status)) {
-            profile.setVerifiedAt(LocalDateTime.now());
-        }
-        TutorProfile saved = tutorProfileRepository.save(profile);
-
-        auditLogService.log(admin, "TUTOR_VERIFY_" + status, "TUTOR_PROFILE", id, "127.0.0.1");
+            @AuthenticationPrincipal User admin) {
+        TutorProfile.VerificationStatus status =
+                TutorProfile.VerificationStatus.valueOf(body.get("status"));
+        TutorProfile saved = adminService.verifyTutor(id, status, admin);
         return ResponseEntity.ok(ApiResponse.ok("Cập nhật thành công", saved));
     }
 
@@ -73,7 +57,7 @@ public class AdminController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         return ResponseEntity.ok(ApiResponse.ok(
-                userRepository.findAll(PageRequest.of(page, size))));
+                adminService.getAllUsers(PageRequest.of(page, size))));
     }
 
     /** WBS 8.1 - Ban / unban user */
@@ -81,10 +65,9 @@ public class AdminController {
     public ResponseEntity<ApiResponse<User>> updateUserStatus(
             @PathVariable Long id,
             @RequestBody Map<String, String> body) {
-        User user = userRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
-        user.setStatus(User.UserStatus.valueOf(body.get("status")));
-        return ResponseEntity.ok(ApiResponse.ok("Cập nhật thành công", userRepository.save(user)));
+        User.UserStatus status = User.UserStatus.valueOf(body.get("status"));
+        return ResponseEntity.ok(ApiResponse.ok("Cập nhật thành công",
+                adminService.updateUserStatus(id, status)));
     }
 
     /** WBS 8.3 - Audit Logs */

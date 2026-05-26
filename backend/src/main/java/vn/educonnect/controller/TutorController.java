@@ -7,17 +7,17 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import vn.educonnect.dto.response.ApiResponse;
 import vn.educonnect.entity.*;
-import vn.educonnect.exception.ResourceNotFoundException;
-import vn.educonnect.repository.TutorProfileRepository;
+import vn.educonnect.service.TutorService;
 
 import java.math.BigDecimal;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/tutors")
 @RequiredArgsConstructor
 public class TutorController {
 
-    private final TutorProfileRepository tutorProfileRepository;
+    private final TutorService tutorService;
 
     @GetMapping("/search")
     public ResponseEntity<ApiResponse<Page<TutorProfile>>> search(
@@ -27,20 +27,70 @@ public class TutorController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
         return ResponseEntity.ok(ApiResponse.ok(
-                tutorProfileRepository.searchTutors(subject, minRate, maxRate, PageRequest.of(page, size))));
+                tutorService.searchTutors(subject, minRate, maxRate, PageRequest.of(page, size))));
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<TutorProfile>> getById(@PathVariable Long id) {
-        return ResponseEntity.ok(ApiResponse.ok(
-                tutorProfileRepository.findById(id)
-                        .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy gia sư"))));
+        return ResponseEntity.ok(ApiResponse.ok(tutorService.getById(id)));
     }
 
     @GetMapping("/me")
-    public ResponseEntity<ApiResponse<TutorProfile>> getMyProfile(@AuthenticationPrincipal User currentUser) {
-        return ResponseEntity.ok(ApiResponse.ok(
-                tutorProfileRepository.findByUserId(currentUser.getId())
-                        .orElseThrow(() -> new ResourceNotFoundException("Chưa có hồ sơ gia sư"))));
+    public ResponseEntity<ApiResponse<TutorProfile>> getMyProfile(
+            @AuthenticationPrincipal User currentUser) {
+        return ResponseEntity.ok(ApiResponse.ok(tutorService.getByUserId(currentUser.getId())));
+    }
+
+    @PutMapping("/me")
+    public ResponseEntity<ApiResponse<TutorProfile>> updateProfile(
+            @RequestBody Map<String, Object> body,
+            @AuthenticationPrincipal User currentUser) {
+        TutorProfile.EducationLevel eduLevel = null;
+        if (body.get("educationLevel") != null) {
+            eduLevel = TutorProfile.EducationLevel.valueOf(body.get("educationLevel").toString());
+        }
+        BigDecimal hourlyRate = body.get("hourlyRate") != null
+                ? new BigDecimal(body.get("hourlyRate").toString()) : null;
+        Integer yearsExp = body.get("yearsExperience") != null
+                ? Integer.parseInt(body.get("yearsExperience").toString()) : null;
+
+        TutorProfile saved = tutorService.createOrUpdateProfile(
+                currentUser, eduLevel,
+                (String) body.get("bio"),
+                (String) body.get("university"),
+                (String) body.get("major"),
+                yearsExp, hourlyRate,
+                (String) body.get("teachingStyle")
+        );
+        return ResponseEntity.ok(ApiResponse.ok("Cập nhật hồ sơ thành công", saved));
+    }
+
+    @PostMapping("/me/subjects")
+    public ResponseEntity<ApiResponse<TutorSubject>> addSubject(
+            @RequestBody Map<String, String> body,
+            @AuthenticationPrincipal User currentUser) {
+        TutorProfile profile = tutorService.getByUserId(currentUser.getId());
+        TutorSubject subject = tutorService.addSubject(
+                profile.getId(), body.get("subjectName"), body.get("gradeLevel"));
+        return ResponseEntity.ok(ApiResponse.ok("Thêm môn học thành công", subject));
+    }
+
+    @DeleteMapping("/me/subjects/{subjectId}")
+    public ResponseEntity<ApiResponse<Void>> deleteSubject(
+            @PathVariable Long subjectId,
+            @AuthenticationPrincipal User currentUser) {
+        tutorService.deleteSubject(subjectId, currentUser.getId());
+        return ResponseEntity.ok(ApiResponse.ok("Đã xóa môn học", null));
+    }
+
+    @PostMapping("/me/certificates")
+    public ResponseEntity<ApiResponse<TutorCertificate>> addCertificate(
+            @RequestBody Map<String, String> body,
+            @AuthenticationPrincipal User currentUser) {
+        TutorProfile profile = tutorService.getByUserId(currentUser.getId());
+        TutorCertificate cert = tutorService.addCertificate(
+                profile.getId(), body.get("certificateName"),
+                body.get("issuer"), body.get("fileUrl"));
+        return ResponseEntity.ok(ApiResponse.ok("Thêm chứng chỉ thành công", cert));
     }
 }

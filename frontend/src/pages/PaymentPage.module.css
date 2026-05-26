@@ -1,0 +1,70 @@
+.container { max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 1.5rem; }
+
+.walletCard {
+  background: linear-gradient(135deg, #1a73e8, #0d47a1);
+  color: white; border-radius: 16px; padding: 2rem 2.5rem;
+  display: flex; justify-content: space-between; align-items: center;
+  box-shadow: 0 4px 20px rgba(26,115,232,0.3);
+}
+.walletLeft p { font-size: 0.9rem; opacity: 0.85; margin-bottom: 0.4rem; }
+.walletLeft h2 { font-size: 2rem; }
+.walletLeft h2 span { font-size: 1rem; font-weight: 400; opacity: 0.8; }
+.walletIcon { font-size: 3rem; opacity: 0.7; }
+
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+
+.card { background: white; border-radius: 12px; padding: 1.8rem; box-shadow: 0 2px 8px rgba(0,0,0,0.07); }
+.card h3 { color: #333; margin-bottom: 1.2rem; }
+
+.quickAmounts { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.2rem; }
+.quickBtn {
+  padding: 0.4rem 0.9rem; border: 1px solid #ddd; background: white;
+  border-radius: 6px; cursor: pointer; font-size: 0.85rem; transition: all 0.2s;
+}
+.quickBtn:hover { border-color: #1a73e8; color: #1a73e8; }
+.selected { border-color: #1a73e8 !important; background: #e8f0fe !important; color: #1a73e8 !important; font-weight: 600; }
+
+.inputGroup { margin-bottom: 1.2rem; }
+.inputGroup label { display: block; font-size: 0.85rem; color: #666; margin-bottom: 0.35rem; }
+.inputGroup input {
+  width: 100%; padding: 0.7rem 1rem; border: 1px solid #ddd;
+  border-radius: 8px; font-size: 0.95rem; outline: none;
+}
+.inputGroup input:focus { border-color: #1a73e8; }
+
+.btnGroup { display: flex; flex-direction: column; gap: 0.6rem; }
+.btnDirect {
+  padding: 0.75rem; background: #34a853; color: white; border: none;
+  border-radius: 8px; cursor: pointer; font-size: 0.92rem; font-weight: 600;
+}
+.btnPayOS {
+  padding: 0.75rem; background: #1a73e8; color: white; border: none;
+  border-radius: 8px; cursor: pointer; font-size: 0.92rem; font-weight: 600;
+}
+.btnDirect:disabled, .btnPayOS:disabled { background: #aaa; cursor: not-allowed; }
+
+.qrBox {
+  margin-top: 1.2rem; padding: 1.2rem; background: #f8f9fa;
+  border-radius: 10px; text-align: center; border: 1px solid #eee;
+}
+.qrBox p { color: #555; font-size: 0.88rem; margin-bottom: 0.8rem; }
+.qrImg { width: 180px; height: 180px; border-radius: 8px; margin-bottom: 0.8rem; }
+.orderCode { font-size: 0.82rem; color: #888; margin-bottom: 0.5rem; }
+.payLink { display: block; color: #1a73e8; font-size: 0.88rem; margin-bottom: 0.8rem; }
+.btnClose {
+  padding: 0.5rem 1.2rem; background: #666; color: white;
+  border: none; border-radius: 6px; cursor: pointer; font-size: 0.85rem;
+}
+
+.empty { color: #999; font-style: italic; padding: 1rem 0; }
+.historyList { display: flex; flex-direction: column; gap: 0.6rem; }
+.historyItem {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 0.8rem; border: 1px solid #f0f0f0; border-radius: 8px;
+}
+.historyLeft strong { display: block; color: #222; font-size: 0.92rem; }
+.historyLeft span { display: block; color: #888; font-size: 0.8rem; }
+.date { color: #aaa !important; font-size: 0.75rem !important; }
+.status { font-size: 0.82rem; font-weight: 600; }
+
+@media (max-width: 700px) { .grid { grid-template-columns: 1fr; } }

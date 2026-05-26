@@ -1,0 +1,37 @@
+.container { max-width: 700px; margin: 0 auto; }
+
+.header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+.header h2 { color: #333; }
+.btnMarkAll {
+  padding: 0.5rem 1rem; background: transparent; border: 1px solid #1a73e8;
+  color: #1a73e8; border-radius: 6px; cursor: pointer; font-size: 0.88rem;
+  transition: all 0.2s;
+}
+.btnMarkAll:hover { background: #1a73e8; color: white; }
+
+.loading { text-align: center; padding: 3rem; color: #999; }
+.empty { text-align: center; padding: 4rem; color: #bbb; }
+.empty span { font-size: 3rem; display: block; margin-bottom: 1rem; }
+
+.list { background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); overflow: hidden; }
+
+.item {
+  display: flex; align-items: flex-start; gap: 1rem;
+  padding: 1rem 1.2rem; border-bottom: 1px solid #f5f5f5;
+  transition: background 0.15s; position: relative;
+}
+.item:last-child { border-bottom: none; }
+.item:hover { background: #fafafa; }
+.unread { background: #f0f6ff; }
+.unread:hover { background: #e8f0fe; }
+
+.icon { font-size: 1.4rem; flex-shrink: 0; margin-top: 0.1rem; }
+.content { flex: 1; }
+.content strong { display: block; color: #222; font-size: 0.92rem; margin-bottom: 0.2rem; }
+.content p { color: #666; font-size: 0.85rem; line-height: 1.5; margin-bottom: 0.3rem; }
+.time { color: #aaa; font-size: 0.78rem; }
+
+.dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: #1a73e8; flex-shrink: 0; margin-top: 0.4rem;
+}

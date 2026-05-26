@@ -39,6 +39,7 @@ public class SecurityConfig {
             .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/auth/**").permitAll()
+                .requestMatchers("/api/util/**").permitAll()
                 .requestMatchers("/api/classes/search", "/api/classes/{id}").permitAll()
                 .requestMatchers("/api/tutors/search", "/api/tutors/{id}").permitAll()
                 .requestMatchers("/api/chatbot/**").permitAll()

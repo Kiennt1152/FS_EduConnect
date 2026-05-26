@@ -1,0 +1,62 @@
+.container { display: flex; flex-direction: column; gap: 3rem; }
+
+.hero {
+  background: linear-gradient(135deg, #1a73e8 0%, #0d47a1 100%);
+  color: white; text-align: center; padding: 4rem 2rem;
+  border-radius: 16px;
+}
+.hero h1 { font-size: 2.5rem; margin-bottom: 0.8rem; }
+.hero p  { font-size: 1.1rem; opacity: 0.9; margin-bottom: 2rem; }
+
+.searchBar { display: flex; max-width: 580px; margin: 0 auto 1.5rem; }
+.searchBar input {
+  flex: 1; padding: 0.9rem 1.2rem; border: none;
+  border-radius: 8px 0 0 8px; font-size: 1rem; outline: none;
+}
+.searchBar button {
+  padding: 0.9rem 1.6rem; background: #fbbc04; color: #333;
+  border: none; border-radius: 0 8px 8px 0; font-size: 1rem;
+  font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+
+.quickSubjects { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; }
+.subjectTag {
+  background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.4);
+  padding: 0.3rem 0.9rem; border-radius: 20px; cursor: pointer; font-size: 0.85rem;
+  transition: background 0.2s;
+}
+.subjectTag:hover { background: rgba(255,255,255,0.35); }
+
+.features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.2rem;
+}
+.featureCard {
+  background: white; border-radius: 12px; padding: 1.8rem 1.5rem;
+  text-align: center; box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+  transition: transform 0.2s;
+}
+.featureCard:hover { transform: translateY(-4px); }
+.featureCard span { font-size: 2.2rem; }
+.featureCard h3 { margin: 0.8rem 0 0.4rem; color: #1a73e8; font-size: 1rem; }
+.featureCard p  { color: #666; font-size: 0.85rem; line-height: 1.5; }
+
+.cta { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+.ctaCard {
+  background: white; border-radius: 12px; padding: 2rem;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.07); text-align: center;
+}
+.ctaCard h2 { color: #1a73e8; margin-bottom: 0.5rem; }
+.ctaCard p  { color: #666; margin-bottom: 1.2rem; font-size: 0.9rem; }
+.ctaBtn {
+  display: inline-block; padding: 0.7rem 1.8rem;
+  background: #1a73e8; color: white; border-radius: 8px;
+  font-weight: 600; transition: background 0.2s;
+}
+.ctaBtn:hover { background: #1557b0; }
+
+@media (max-width: 600px) {
+  .cta { grid-template-columns: 1fr; }
+  .hero h1 { font-size: 1.8rem; }
+}
