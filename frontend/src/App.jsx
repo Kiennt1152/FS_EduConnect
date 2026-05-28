@@ -15,6 +15,8 @@ import NotificationsPage from './pages/NotificationsPage';
 import ChatPage from './pages/ChatPage';
 import PaymentPage from './pages/PaymentPage';
 import AdminDashboardPage from './pages/AdminDashboardPage';
+import ProfileSetupPage from './pages/ProfileSetupPage';
+import ClientProfilePage from './pages/ClientProfilePage';
 
 const PrivateRoute = ({ children, roles }) => {
   const { user, token } = useSelector(s => s.auth);
@@ -35,6 +37,8 @@ export default function App() {
         <Route path="tutors" element={<TutorSearchPage />} />
         <Route path="tutors/:id" element={<TutorDetailPage />} />
         <Route path="dashboard" element={<PrivateRoute><DashboardPage /></PrivateRoute>} />
+        <Route path="profile/setup" element={<PrivateRoute><ProfileSetupPage /></PrivateRoute>} />
+        <Route path="profile/basic" element={<PrivateRoute><ClientProfilePage /></PrivateRoute>} />
         <Route path="post-class" element={
           <PrivateRoute roles={['CLIENT','PROVIDER']}><PostClassPage /></PrivateRoute>
         }/>

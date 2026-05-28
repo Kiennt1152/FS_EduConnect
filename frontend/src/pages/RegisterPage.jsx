@@ -30,8 +30,14 @@ export default function RegisterPage() {
   const onSubmit = async (data) => {
     const result = await dispatch(registerUser(data));
     if (registerUser.fulfilled.match(result)) {
-      toast.success('Đăng ký thành công!');
-      navigate('/dashboard');
+      const role = result.payload?.user?.role;
+      if (role === 'TUTOR' || role === 'PROVIDER') {
+        toast.success('Đăng ký thành công! Hoàn thiện hồ sơ và chờ admin phê duyệt.');
+        navigate('/profile/setup');
+      } else {
+        toast.success('Đăng ký thành công! Cập nhật hồ sơ và chờ admin phê duyệt.');
+        navigate('/profile/basic');
+      }
     } else {
       toast.error(result.payload);
     }

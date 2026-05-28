@@ -7,6 +7,8 @@ export default function ClassSearchPage() {
   const [searchParams] = useSearchParams();
   const [classes, setClasses] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [totalElements, setTotalElements] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
   const [page, setPage] = useState(0);
   const [filters, setFilters] = useState({
@@ -18,15 +20,23 @@ export default function ClassSearchPage() {
 
   const fetchClasses = async (p = 0) => {
     setLoading(true);
+    setError('');
     try {
       const params = { ...filters, page: p, size: 12 };
       Object.keys(params).forEach(k => !params[k] && delete params[k]);
       const { data } = await api.get('/classes/search', { params });
-      setClasses(data.data.content || []);
-      setTotalPages(data.data.totalPages || 0);
+      setClasses(data.data?.content || []);
+      setTotalPages(data.data?.totalPages || 0);
+      setTotalElements(data.data?.totalElements ?? data.data?.content?.length ?? 0);
       setPage(p);
-    } catch (err) { console.error(err); }
-    finally { setLoading(false); }
+    } catch (err) {
+      console.error(err);
+      setClasses([]);
+      setTotalElements(0);
+      setError('Không tải được danh sách lớp. Thử xóa đăng nhập cũ (Đăng xuất) và tải lại trang.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const modeLabel = { ONLINE: 'Online', OFFLINE: 'Offline', BOTH: 'Cả hai' };
@@ -66,17 +76,21 @@ export default function ClassSearchPage() {
           </select>
         </div>
         <button className={styles.btnSearch} onClick={() => fetchClasses(0)}>Tìm kiếm</button>
-        <button className={styles.btnReset} onClick={() => { setFilters({ subject:'',city:'',district:'',gradeLevel:'',mode:'' }); }}>Xóa bộ lọc</button>
+        <button className={styles.btnReset} onClick={() => {
+          setFilters({ subject:'',city:'',district:'',gradeLevel:'',mode:'' });
+          fetchClasses(0);
+        }}>Xóa bộ lọc</button>
       </aside>
 
       <div className={styles.results}>
         <div className={styles.resultsHeader}>
           <h2>Danh sách lớp học</h2>
-          <span>{classes.length} kết quả</span>
+          <span>{totalElements} kết quả</span>
         </div>
+        {error && <div className={styles.empty}>{error}</div>}
         {loading ? (
           <div className={styles.loading}>⏳ Đang tải...</div>
-        ) : classes.length === 0 ? (
+        ) : !error && classes.length === 0 ? (
           <div className={styles.empty}>Không tìm thấy lớp học phù hợp</div>
         ) : (
           <>

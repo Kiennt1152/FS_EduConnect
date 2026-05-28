@@ -48,3 +48,18 @@
 .statusDot { color: white; padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.72rem; font-weight: 600; }
 .classCard h4 { font-size: 0.92rem; color: #222; margin-bottom: 0.4rem; line-height: 1.4; }
 .classCard p { font-size: 0.82rem; color: #666; margin-bottom: 0.2rem; }
+
+/* Profile incomplete banner */
+.profileBanner {
+  display: flex; align-items: center; gap: 1rem;
+  background: #fef7e0; border: 1px solid #f59e0b;
+  border-radius: 10px; padding: 1rem 1.5rem;
+}
+.profileBanner span { font-size: 1.5rem; }
+.profileBanner strong { display: block; color: #92400e; margin-bottom: 0.2rem; }
+.profileBanner p { color: #78350f; font-size: 0.85rem; margin: 0; }
+.btnSetup {
+  margin-left: auto; white-space: nowrap;
+  padding: 0.5rem 1.2rem; background: #f59e0b; color: white;
+  border-radius: 6px; font-size: 0.88rem; font-weight: 600;
+}

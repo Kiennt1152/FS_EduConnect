@@ -3,18 +3,20 @@ import { useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
 import api from '../services/api';
 import styles from './DashboardPage.module.css';
-
 export default function DashboardPage() {
   const { user } = useSelector(s => s.auth);
   const [myClasses, setMyClasses] = useState([]);
   const [myApplications, setMyApplications] = useState([]);
   const [wallet, setWallet] = useState(null);
+  const [profileComplete, setProfileComplete] = useState(true);
+  const [verificationStatus, setVerificationStatus] = useState(null);
+  const [accountStatus, setAccountStatus] = useState(user?.status || null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchAll = async () => {
       try {
-        const promises = [api.get('/wallet/me')];
+        const promises = [api.get('/wallet/me'), api.get('/profile/me')];
         if (user?.role === 'CLIENT' || user?.role === 'PROVIDER') {
           promises.push(api.get('/classes/my'));
         }
@@ -23,8 +25,16 @@ export default function DashboardPage() {
         }
         const results = await Promise.allSettled(promises);
         if (results[0].status === 'fulfilled') setWallet(results[0].value.data.data);
-        if (results[1]?.status === 'fulfilled') {
-          const content = results[1].value.data.data.content || [];
+        if (results[1].status === 'fulfilled') {
+          const profile = results[1].value.data.data;
+          setProfileComplete(profile.profileComplete);
+          setAccountStatus(profile.user?.status || user?.status || null);
+          const v = profile.tutorProfile?.verificationStatus
+            || profile.providerProfile?.verificationStatus;
+          setVerificationStatus(v);
+        }
+        if (results[2]?.status === 'fulfilled') {
+          const content = results[2].value.data.data.content || [];
           if (user?.role === 'TUTOR') setMyApplications(content);
           else setMyClasses(content);
         }
@@ -56,6 +66,51 @@ export default function DashboardPage() {
           </div>
         )}
       </div>
+
+      {accountStatus === 'PENDING_VERIFY' && (
+        <div className={styles.profileBanner} style={{ background: '#fef7e0', borderColor: '#f59e0b' }}>
+          <span>⏳</span>
+          <div>
+            <strong>Tài khoản chờ admin phê duyệt</strong>
+            <p>Bạn vẫn có thể cập nhật hồ sơ. Admin sẽ xác nhận trong thời gian sớm nhất.</p>
+          </div>
+          <Link to="/profile/basic" className={styles.btnSetup}>Cập nhật hồ sơ</Link>
+        </div>
+      )}
+
+      {verificationStatus === 'PENDING' && (
+        <div className={styles.profileBanner} style={{ background: '#e8f0fe', borderColor: '#1a73e8' }}>
+          <span>📋</span>
+          <div>
+            <strong>Hồ sơ đang chờ xác minh</strong>
+            <p>Admin đang xem xét hồ sơ của bạn. Bạn sẽ nhận thông báo khi có kết quả.</p>
+          </div>
+          <Link to="/profile/setup" className={styles.btnSetup}>Xem hồ sơ</Link>
+        </div>
+      )}
+
+      {verificationStatus === 'REJECTED' && (
+        <div className={styles.profileBanner} style={{ background: '#fce8e6', borderColor: '#ea4335' }}>
+          <span>❌</span>
+          <div>
+            <strong>Hồ sơ bị từ chối</strong>
+            <p>Vui lòng cập nhật lại thông tin và gửi lại để admin xem xét.</p>
+          </div>
+          <Link to="/profile/setup" className={styles.btnSetup}>Cập nhật lại</Link>
+        </div>
+      )}
+
+      {/* Banner nhắc setup profile */}
+      {!profileComplete && (user?.role === 'TUTOR' || user?.role === 'PROVIDER') && (
+        <div className={styles.profileBanner}>
+          <span>⚠️</span>
+          <div>
+            <strong>Hồ sơ chưa hoàn thiện</strong>
+            <p>Vui lòng cập nhật hồ sơ để {user?.role === 'TUTOR' ? 'nhận lớp dạy' : 'đăng lớp tuyển gia sư'}</p>
+          </div>
+          <Link to="/profile/setup" className={styles.btnSetup}>Cập nhật ngay</Link>
+        </div>
+      )}
 
       {/* Quick actions */}
       <div className={styles.actions}>
@@ -122,15 +177,15 @@ export default function DashboardPage() {
           ) : (
             <div className={styles.classGrid}>
               {myApplications.map(app => (
-                <Link to={`/classes/${app.classListing?.id}`} key={app.id} className={styles.classCard}>
+                <Link to={`/classes/${app.classId}`} key={app.id} className={styles.classCard}>
                   <div className={styles.classTop}>
-                    <span className={styles.subjectTag}>{app.classListing?.subject}</span>
+                    <span className={styles.subjectTag}>{app.classSubject}</span>
                     <span className={styles.statusDot}
                       style={{ background: appStatusColor[app.status] || '#aaa' }}>
                       {app.status}
                     </span>
                   </div>
-                  <h4>{app.classListing?.title}</h4>
+                  <h4>{app.classTitle}</h4>
                   {app.proposedFee && <p>💰 Đề xuất: {app.proposedFee?.toLocaleString('vi-VN')} VNĐ</p>}
                   <p style={{ color: '#aaa', fontSize: '0.78rem', marginTop: '0.4rem' }}>
                     Ứng tuyển: {app.appliedAt ? new Date(app.appliedAt).toLocaleDateString('vi-VN') : ''}

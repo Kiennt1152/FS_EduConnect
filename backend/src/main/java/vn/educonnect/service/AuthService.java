@@ -18,6 +18,8 @@ public class AuthService {
 
     private final UserRepository userRepository;
     private final WalletRepository walletRepository;
+    private final TutorProfileRepository tutorProfileRepository;
+    private final ProviderProfileRepository providerProfileRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenProvider tokenProvider;
     private final AuthenticationManager authenticationManager;
@@ -27,19 +29,40 @@ public class AuthService {
         if (userRepository.existsByEmail(request.getEmail())) {
             throw new BadRequestException("Email đã được sử dụng");
         }
+
+        // Tất cả tài khoản người dùng (trừ ADMIN) đều cần admin phê duyệt
+        // để tránh spam/tài khoản ảo và đồng bộ quy trình KYC.
+        User.UserStatus initialStatus = User.UserStatus.PENDING_VERIFY;
+
         User user = User.builder()
                 .email(request.getEmail())
                 .passwordHash(passwordEncoder.encode(request.getPassword()))
                 .fullName(request.getFullName())
                 .phone(request.getPhone())
                 .role(request.getRole())
-                .status(User.UserStatus.ACTIVE)
+                .status(initialStatus)
                 .emailVerified(false)
                 .build();
         userRepository.save(user);
 
-        // Tạo ví cho user mới
+        // Tạo ví
         walletRepository.save(Wallet.builder().user(user).build());
+
+        // Tự động tạo profile tương ứng với role
+        if (request.getRole() == User.Role.TUTOR) {
+            TutorProfile profile = TutorProfile.builder()
+                    .user(user)
+                    .verificationStatus(TutorProfile.VerificationStatus.UNVERIFIED)
+                    .build();
+            tutorProfileRepository.save(profile);
+        } else if (request.getRole() == User.Role.PROVIDER) {
+            ProviderProfile profile = ProviderProfile.builder()
+                    .user(user)
+                    .centerName(request.getFullName()) // dùng tên đăng ký làm tên trung tâm tạm
+                    .verificationStatus(ProviderProfile.VerificationStatus.UNVERIFIED)
+                    .build();
+            providerProfileRepository.save(profile);
+        }
 
         return buildAuthResponse(user);
     }

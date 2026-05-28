@@ -22,7 +22,20 @@ export default function PostClassPage() {
 
   const onSubmit = async (data) => {
     try {
-      const res = await api.post('/classes', data);
+      const payload = { ...data };
+      if (payload.startDate) {
+        const d = String(payload.startDate).trim();
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) {
+          delete payload.startDate;
+        } else {
+          payload.startDate = d;
+        }
+      } else {
+        delete payload.startDate;
+      }
+      payload.sessionsPerWeek = Number(payload.sessionsPerWeek) || 2;
+      payload.sessionDurationMinutes = Number(payload.sessionDurationMinutes) || 90;
+      const res = await api.post('/classes', payload);
       toast.success('Đăng lớp thành công!');
       navigate(`/classes/${res.data.data.id}`);
     } catch (err) {

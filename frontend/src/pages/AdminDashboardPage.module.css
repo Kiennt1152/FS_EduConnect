@@ -49,3 +49,34 @@
 .btnReject { padding: 0.3rem 0.7rem; background: #ea4335; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 0.8rem; }
 
 .actionTag { background: #e8f0fe; color: #1a73e8; padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.78rem; font-family: monospace; }
+
+.hint { color: #666; font-size: 0.88rem; margin: -0.5rem 0 1rem; }
+.cardList { display: flex; flex-direction: column; gap: 1rem; }
+.reviewCard {
+  border: 1px solid #e8eaed; border-radius: 10px; padding: 1rem 1.2rem;
+  background: #fafbfc;
+}
+.reviewHeader { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; flex-wrap: wrap; }
+.reviewHeader h4 { margin: 0 0 0.25rem; color: #333; }
+.meta { color: #666; font-size: 0.85rem; margin: 0.15rem 0; }
+.reviewBody { margin-top: 0.75rem; font-size: 0.9rem; color: #444; line-height: 1.5; }
+.reviewBody p { margin: 0.35rem 0; }
+.badgePending { background: #fef7e0; color: #b45309; padding: 0.1rem 0.4rem; border-radius: 4px; font-size: 0.78rem; }
+.certSection { margin-top: 0.75rem; border-top: 1px dashed #ddd; padding-top: 0.75rem; }
+.certGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.75rem; margin-top: 0.75rem; }
+.linkBtn { background: none; border: none; color: #1a73e8; cursor: pointer; font-size: 0.88rem; padding: 0; }
+.descSmall { color: #888; font-size: 0.8rem; margin: 0.2rem 0 0; }
+
+.certListAdmin { display: flex; flex-direction: column; gap: 1.25rem; }
+.certAdminRow {
+  border: 1px solid #e8eaed;
+  border-radius: 10px;
+  padding: 1rem;
+  background: #fafbfc;
+}
+.certAdminMeta {
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px dashed #e0e0e0;
+}
+.certAdminMeta strong { display: block; color: #333; margin-bottom: 0.2rem; }

@@ -6,7 +6,14 @@ import styles from './PaymentPage.module.css';
 export default function PaymentPage() {
   const [wallet, setWallet] = useState(null);
   const [history, setHistory] = useState([]);
+  const [withdraws, setWithdraws] = useState([]);
   const [amount, setAmount] = useState('');
+  const [withdrawAmount, setWithdrawAmount] = useState('');
+  const [bankInfo, setBankInfo] = useState({
+    bankName: '',
+    bankAccount: '',
+    accountHolder: '',
+  });
   const [loading, setLoading] = useState(false);
   const [qrOrder, setQrOrder] = useState(null);
 
@@ -16,27 +23,38 @@ export default function PaymentPage() {
 
   const loadData = async () => {
     try {
-      const [walletRes, historyRes] = await Promise.all([
+      const [walletRes, historyRes, withdrawRes] = await Promise.all([
         api.get('/wallet/me'),
         api.get('/payment/history'),
+        api.get('/payment/withdraw/history'),
       ]);
       setWallet(walletRes.data.data);
       setHistory(historyRes.data.data.content || []);
+      setWithdraws(withdrawRes.data.data.content || []);
     } catch (err) { console.error(err); }
   };
 
-  // Nạp tiền trực tiếp (sandbox demo)
-  const handleTopUpDirect = async () => {
-    const val = parseFloat(amount);
-    if (!val || val < 10000) {
-      toast.error('Số tiền tối thiểu 10,000 VNĐ');
+  // RÚT TIỀN
+  const handleWithdraw = async () => {
+    const val = parseFloat(withdrawAmount);
+    if (!val || val < 50000) {
+      toast.error('Số tiền rút tối thiểu 50,000 VNĐ');
+      return;
+    }
+    if (!bankInfo.bankName.trim() || !bankInfo.bankAccount.trim() || !bankInfo.accountHolder.trim()) {
+      toast.error('Vui lòng nhập đầy đủ thông tin ngân hàng');
       return;
     }
     setLoading(true);
     try {
-      await api.post('/payment/top-up/direct', { amount: val });
-      toast.success('Nạp tiền thành công!');
-      setAmount('');
+      await api.post('/payment/withdraw', {
+        amount: val,
+        bankName: bankInfo.bankName,
+        bankAccount: bankInfo.bankAccount,
+        accountHolder: bankInfo.accountHolder,
+      });
+      toast.success('Đã gửi yêu cầu rút tiền');
+      setWithdrawAmount('');
       loadData();
     } catch (err) {
       toast.error(err.response?.data?.message || 'Có lỗi xảy ra');
@@ -117,13 +135,6 @@ export default function PaymentPage() {
 
           <div className={styles.btnGroup}>
             <button
-              className={styles.btnDirect}
-              onClick={handleTopUpDirect}
-              disabled={loading}
-            >
-              💳 Nạp trực tiếp (Demo)
-            </button>
-            <button
               className={styles.btnPayOS}
               onClick={handleCreatePayOS}
               disabled={loading}
@@ -148,11 +159,11 @@ export default function PaymentPage() {
           )}
         </div>
 
-        {/* Lịch sử giao dịch */}
+        {/* Lịch sử giao dịch + Rút tiền */}
         <div className={styles.card}>
           <h3>Lịch sử giao dịch</h3>
           {history.length === 0 ? (
-            <p className={styles.empty}>Chưa có giao dịch nào</p>
+            <p className={styles.empty}>Chưa có giao dịch nạp tiền nào</p>
           ) : (
             <div className={styles.historyList}>
               {history.map(tx => {
@@ -172,6 +183,71 @@ export default function PaymentPage() {
                   </div>
                 );
               })}
+            </div>
+          )}
+
+          <h3 style={{ marginTop: '1.5rem' }}>Rút tiền về ngân hàng</h3>
+          <div className={styles.inputGroup}>
+            <label>Số tiền muốn rút (VNĐ)</label>
+            <input
+              type="number"
+              value={withdrawAmount}
+              onChange={e => setWithdrawAmount(e.target.value)}
+              placeholder="Tối thiểu 50,000"
+              min="50000"
+            />
+          </div>
+          <div className={styles.inputGroupRow}>
+            <div className={styles.inputCol}>
+              <label>Ngân hàng</label>
+              <input
+                value={bankInfo.bankName}
+                onChange={e => setBankInfo({ ...bankInfo, bankName: e.target.value })}
+                placeholder="VD: Vietcombank"
+              />
+            </div>
+            <div className={styles.inputCol}>
+              <label>Số tài khoản</label>
+              <input
+                value={bankInfo.bankAccount}
+                onChange={e => setBankInfo({ ...bankInfo, bankAccount: e.target.value })}
+                placeholder="Nhập số tài khoản"
+              />
+            </div>
+          </div>
+          <div className={styles.inputGroup}>
+            <label>Tên chủ tài khoản</label>
+            <input
+              value={bankInfo.accountHolder}
+              onChange={e => setBankInfo({ ...bankInfo, accountHolder: e.target.value })}
+              placeholder="Viết hoa không dấu"
+            />
+          </div>
+          <button
+            className={styles.btnWithdraw}
+            onClick={handleWithdraw}
+            disabled={loading}
+          >
+            💸 Gửi yêu cầu rút tiền
+          </button>
+
+          {withdraws.length > 0 && (
+            <div className={styles.withdrawList}>
+              <h4>Yêu cầu rút tiền gần đây</h4>
+              {withdraws.map(w => (
+                <div key={w.id} className={styles.historyItem}>
+                  <div className={styles.historyLeft}>
+                    <strong>{w.amount?.toLocaleString('vi-VN')} VNĐ</strong>
+                    <span>{w.bankName} • {w.bankAccount}</span>
+                    <span className={styles.date}>
+                      {w.createdAt ? new Date(w.createdAt).toLocaleDateString('vi-VN') : ''}
+                    </span>
+                  </div>
+                  <span className={styles.status}>
+                    {w.status}
+                  </span>
+                </div>
+              ))}
             </div>
           )}
         </div>

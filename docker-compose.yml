@@ -7,22 +7,16 @@ services:
   mysql:
     image: mysql:8.0
     container_name: educonnect-mysql
-    restart: unless-stopped
-    environment:
-      MYSQL_ROOT_PASSWORD: educonnect123
-      MYSQL_DATABASE: educonnect
     ports:
-      - "3307:3306"          # 3307 để không đụng MySQL local đang chạy
-    volumes:
-      - mysql_data:/var/lib/mysql
-      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
-      - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql
+      - "3307:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: 12345
+      MYSQL_DATABASE: educonnect
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-peduconnect123"]
-      interval: 10s
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
       timeout: 5s
-      retries: 15
-      start_period: 30s
+      retries: 5
 
   # =============================================
   # Spring Boot Backend
@@ -36,7 +30,7 @@ services:
     ports:
       - "8080:8080"
     environment:
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/educonnect?useSSL=false&serverTimezone=Asia/Ho_Chi_Minh&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/educonnect?useSSL=false&serverTimezone=Asia/Ho_Chi_Minh&allowPublicKeyRetrieval=true&useUnicode=true&characterEncoding=UTF-8&connectionCollation=utf8mb4_unicode_ci
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: educonnect123
       APP_JWT_SECRET: educonnect-super-secret-key-2026

@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.*;
 import vn.educonnect.dto.response.ApiResponse;
 import vn.educonnect.entity.*;
 import vn.educonnect.service.TutorService;
+import vn.educonnect.service.FileStorageService;
 
 import java.math.BigDecimal;
 import java.util.Map;
@@ -18,6 +19,7 @@ import java.util.Map;
 public class TutorController {
 
     private final TutorService tutorService;
+    private final FileStorageService fileStorageService;
 
     @GetMapping("/search")
     public ResponseEntity<ApiResponse<Page<TutorProfile>>> search(
@@ -85,12 +87,28 @@ public class TutorController {
 
     @PostMapping("/me/certificates")
     public ResponseEntity<ApiResponse<TutorCertificate>> addCertificate(
-            @RequestBody Map<String, String> body,
+            @RequestParam("certificateName") String certificateName,
+            @RequestParam(value = "issuer", required = false) String issuer,
+            @RequestParam(value = "issuedDate", required = false) String issuedDate,
+            @RequestParam(value = "file", required = false) org.springframework.web.multipart.MultipartFile file,
             @AuthenticationPrincipal User currentUser) {
         TutorProfile profile = tutorService.getByUserId(currentUser.getId());
+
+        String fileUrl = null;
+        if (file != null && !file.isEmpty()) {
+            fileUrl = fileStorageService.store(file, currentUser.getId());
+        }
+
         TutorCertificate cert = tutorService.addCertificate(
-                profile.getId(), body.get("certificateName"),
-                body.get("issuer"), body.get("fileUrl"));
+                profile.getId(), certificateName, issuer, fileUrl);
         return ResponseEntity.ok(ApiResponse.ok("Thêm chứng chỉ thành công", cert));
+    }
+
+    @DeleteMapping("/me/certificates/{certId}")
+    public ResponseEntity<ApiResponse<Void>> deleteCertificate(
+            @PathVariable Long certId,
+            @AuthenticationPrincipal User currentUser) {
+        tutorService.deleteCertificate(certId, currentUser.getId());
+        return ResponseEntity.ok(ApiResponse.ok("Đã xóa chứng chỉ", null));
     }
 }

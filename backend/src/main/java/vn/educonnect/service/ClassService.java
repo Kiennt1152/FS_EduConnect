@@ -5,11 +5,13 @@ import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.educonnect.dto.request.ClassListingRequest;
+import vn.educonnect.dto.response.ClassApplicationResponse;
 import vn.educonnect.entity.*;
 import vn.educonnect.exception.*;
 import vn.educonnect.repository.*;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -17,7 +19,15 @@ public class ClassService {
 
     private final ClassListingRepository classRepo;
     private final ClassApplicationRepository applicationRepo;
+    private final TutorProfileRepository tutorProfileRepository;
     private final NotificationService notificationService;
+
+    public ClassApplicationResponse toApplicationResponse(ClassApplication app) {
+        TutorProfile profile = app.getTutor() != null
+                ? tutorProfileRepository.findByUserIdWithSubjects(app.getTutor().getId()).orElse(null)
+                : null;
+        return ClassApplicationResponse.from(app, profile);
+    }
 
     public Page<ClassListing> searchClasses(String subject, String city, String district,
             String gradeLevel, BigDecimal minFee, BigDecimal maxFee, String mode, Pageable pageable) {
@@ -88,27 +98,48 @@ public class ClassService {
         if (!listing.getPostedBy().getId().equals(currentUser.getId())) {
             throw new ForbiddenException("Không có quyền thực hiện");
         }
+        if (listing.getStatus() != ClassListing.ClassStatus.OPEN) {
+            throw new BadRequestException("Lớp học đã được giao cho gia sư khác");
+        }
+
+        // Accept ứng viên được chọn
         app.setStatus(ClassApplication.ApplicationStatus.ACCEPTED);
         listing.setStatus(ClassListing.ClassStatus.ASSIGNED);
         classRepo.save(listing);
+        applicationRepo.save(app);
+
+        // Reject tất cả ứng viên còn lại
+        List<ClassApplication> others = applicationRepo
+                .findByClassListingIdAndStatusNot(listing.getId(),
+                        ClassApplication.ApplicationStatus.ACCEPTED);
+        others.forEach(other -> {
+            other.setStatus(ClassApplication.ApplicationStatus.REJECTED);
+            applicationRepo.save(other);
+            notificationService.send(other.getTutor(), "APPLICATION_REJECTED",
+                    "Đơn ứng tuyển không được chấp nhận",
+                    "Lớp \"" + listing.getTitle() + "\" đã được giao cho gia sư khác.",
+                    listing.getId(), "CLASS");
+        });
 
         notificationService.send(app.getTutor(), "APPLICATION_ACCEPTED",
                 "Đơn ứng tuyển được chấp nhận",
                 "Bạn đã được chấp nhận dạy lớp: " + listing.getTitle(),
                 listing.getId(), "CLASS");
-        return applicationRepo.save(app);
+        return app;
     }
 
     public Page<ClassListing> getMyClasses(User user, Pageable pageable) {
         return classRepo.findByPostedByIdOrderByCreatedAtDesc(user.getId(), pageable);
     }
 
-    public Page<ClassApplication> getApplicationsForClass(Long classId, User currentUser, Pageable pageable) {
+    @Transactional(readOnly = true)
+    public Page<ClassApplicationResponse> getApplicationsForClass(Long classId, User currentUser, Pageable pageable) {
         ClassListing listing = getById(classId);
         if (!listing.getPostedBy().getId().equals(currentUser.getId())) {
             throw new ForbiddenException("Không có quyền xem");
         }
-        return applicationRepo.findByClassListingId(classId, pageable);
+        return applicationRepo.findByClassListingId(classId, pageable)
+                .map(this::toApplicationResponse);
     }
 
     public Page<ClassApplication> getMyApplications(User tutor, Pageable pageable) {

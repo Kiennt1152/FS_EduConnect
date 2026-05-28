@@ -81,7 +81,9 @@ public class User implements UserDetails {
     @Override public boolean isAccountNonExpired()    { return true; }
     @Override public boolean isAccountNonLocked()     { return status != UserStatus.BANNED; }
     @Override public boolean isCredentialsNonExpired(){ return true; }
-    @Override public boolean isEnabled()              { return status == UserStatus.ACTIVE; }
+    @Override public boolean isEnabled() {
+        return status != UserStatus.BANNED && status != UserStatus.INACTIVE;
+    }
 
     // ---- Enums ----
     public enum Role { TUTOR, CLIENT, PROVIDER, ADMIN }

@@ -49,12 +49,21 @@
 .appLeft { flex: 1; }
 .appLeft strong { display: block; margin-bottom: 0.3rem; }
 .appLeft p { color: #666; font-size: 0.88rem; margin-bottom: 0.3rem; }
+.appSummary {
+  display: flex; flex-wrap: wrap; gap: 0.5rem 0.75rem;
+  font-size: 0.82rem; color: #555; margin: 0.35rem 0;
+}
+.verifiedTag { color: #137333; font-weight: 600; }
+.appSubjects { color: #1a73e8; font-size: 0.82rem !important; }
+.coverPreview { font-style: italic; color: #777 !important; }
 .appStatus { padding: 0.2rem 0.6rem; border-radius: 4px; font-size: 0.75rem; }
 .pending  { background: #fef7e0; color: #b06000; }
 .accepted { background: #e6f4ea; color: #137333; }
 .rejected { background: #fce8e6; color: #c5221f; }
 
-.appActions { display: flex; flex-direction: column; gap: 0.4rem; }
+.appActions { display: flex; flex-direction: column; gap: 0.4rem; min-width: 120px; }
+.btnProfile { padding: 0.4rem 0.8rem; background: white; color: #1a73e8; border: 1px solid #1a73e8; border-radius: 6px; cursor: pointer; font-size: 0.85rem; }
+.btnProfile:hover { background: #e8f0fe; }
 .btnAccept { padding: 0.4rem 0.8rem; background: #34a853; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 0.85rem; }
 .btnChat   { padding: 0.4rem 0.8rem; background: #1a73e8; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 0.85rem; }
 

@@ -22,6 +22,8 @@ public class AnalyticsService {
     private final EscrowTransactionRepository escrowTransactionRepository;
     private final ReviewRepository reviewRepository;
     private final TutorProfileRepository tutorProfileRepository;
+    private final ProviderProfileRepository providerProfileRepository;
+    private final TutorCertificateRepository certificateRepository;
 
     public Map<String, Object> getPlatformStats() {
         Map<String, Object> stats = new HashMap<>();
@@ -38,6 +40,10 @@ public class AnalyticsService {
                 vn.educonnect.entity.TutorProfile.VerificationStatus.VERIFIED);
         long pendingTutors   = tutorProfileRepository.countByVerificationStatus(
                 vn.educonnect.entity.TutorProfile.VerificationStatus.PENDING);
+        long pendingProviders = providerProfileRepository.countByVerificationStatus(
+                vn.educonnect.entity.ProviderProfile.VerificationStatus.PENDING);
+        long pendingUsers    = userRepository.countByStatus(User.UserStatus.PENDING_VERIFY);
+        long pendingCertificates = certificateRepository.countByVerifiedFalse();
 
         stats.put("totalUsers",     totalUsers);
         stats.put("totalTutors",    totalTutors);
@@ -48,6 +54,9 @@ public class AnalyticsService {
         stats.put("totalReviews",   totalReviews);
         stats.put("verifiedTutors", verifiedTutors);
         stats.put("pendingTutors",  pendingTutors);
+        stats.put("pendingProviders", pendingProviders);
+        stats.put("pendingUsers", pendingUsers);
+        stats.put("pendingCertificates", pendingCertificates);
 
         // Escrow stats
         BigDecimal totalEscrowHeld = escrowTransactionRepository.sumAmountByStatus("HELD");

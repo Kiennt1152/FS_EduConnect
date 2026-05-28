@@ -52,11 +52,11 @@ public class TutorService {
         if (hourlyRate != null) profile.setHourlyRate(hourlyRate);
         if (teachingStyle != null) profile.setTeachingStyle(teachingStyle);
 
-        // Nếu chưa có profile thì set PENDING để admin xét duyệt
-        if (profile.getId() == null) {
-            profile.setVerificationStatus(TutorProfile.VerificationStatus.PENDING);
-        }
-        return tutorProfileRepository.save(profile);
+        // Mỗi lần tạo/cập nhật hồ sơ → gửi admin xét duyệt lại
+        profile.setVerificationStatus(TutorProfile.VerificationStatus.PENDING);
+        profile.setVerifiedAt(null);
+        TutorProfile saved = tutorProfileRepository.save(profile);
+        return saved;
     }
 
     @Transactional
@@ -64,11 +64,16 @@ public class TutorService {
                                             String issuer, String fileUrl) {
         TutorProfile profile = tutorProfileRepository.findById(tutorProfileId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ"));
+        profile.setVerificationStatus(TutorProfile.VerificationStatus.PENDING);
+        profile.setVerifiedAt(null);
+        tutorProfileRepository.save(profile);
+
         TutorCertificate cert = TutorCertificate.builder()
                 .tutorProfile(profile)
                 .certificateName(name)
                 .issuer(issuer)
                 .fileUrl(fileUrl)
+                .verified(false)
                 .build();
         return certificateRepository.save(cert);
     }
@@ -95,9 +100,17 @@ public class TutorService {
         subjectRepository.delete(subject);
     }
 
+    @Transactional
+    public void deleteCertificate(Long certId, Long userId) {
+        TutorCertificate cert = certificateRepository.findById(certId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy chứng chỉ"));
+        if (!cert.getTutorProfile().getUser().getId().equals(userId)) {
+            throw new BadRequestException("Không có quyền xóa");
+        }
+        certificateRepository.delete(cert);
+    }
+
     public List<TutorProfile> getPendingVerification() {
-        return tutorProfileRepository.findAll().stream()
-                .filter(t -> t.getVerificationStatus() == TutorProfile.VerificationStatus.PENDING)
-                .toList();
+        return tutorProfileRepository.findAwaitingAdminReview();
     }
 }

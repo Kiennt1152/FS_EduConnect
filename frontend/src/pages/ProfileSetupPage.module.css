@@ -1,0 +1,136 @@
+.container { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 1.2rem; }
+
+.statusBanner {
+  padding: 0.75rem 1rem; border-radius: 8px; font-size: 0.9rem; font-weight: 500;
+}
+.statusBanner[data-type="account"] { background: #fef7e0; color: #b45309; border: 1px solid #fcd34d; }
+.statusBanner[data-type="pending"] { background: #e8f0fe; color: #1a73e8; border: 1px solid #a8c7fa; }
+.statusBanner[data-type="verified"] { background: #e6f4ea; color: #137333; border: 1px solid #81c995; }
+.statusBanner[data-type="rejected"] { background: #fce8e6; color: #c5221f; border: 1px solid #f28b82; }
+
+.header { display: flex; justify-content: space-between; align-items: center; }
+.header h2 { color: #333; font-size: 1.3rem; }
+.btnBack {
+  padding: 0.4rem 1rem; background: transparent; border: 1px solid #ddd;
+  border-radius: 6px; cursor: pointer; color: #666; font-size: 0.88rem;
+}
+.btnBack:hover { border-color: #1a73e8; color: #1a73e8; }
+
+/* Tabs */
+.tabs { display: flex; gap: 0.4rem; border-bottom: 2px solid #eee; }
+.tab {
+  padding: 0.6rem 1.2rem; background: transparent; border: none;
+  cursor: pointer; font-size: 0.9rem; color: #666;
+  border-bottom: 2px solid transparent; margin-bottom: -2px; transition: all 0.2s;
+}
+.tab:hover { color: #1a73e8; }
+.activeTab { color: #1a73e8 !important; border-bottom-color: #1a73e8 !important; font-weight: 600; }
+
+/* Card */
+.card {
+  background: white; border-radius: 12px; padding: 2rem;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+}
+.card h3 { color: #333; margin-bottom: 1.2rem; }
+.hint { color: #888; font-size: 0.85rem; margin-bottom: 1.2rem; }
+
+/* Form fields */
+.field { margin-bottom: 1.1rem; }
+.field label { display: block; font-size: 0.88rem; font-weight: 500; color: #555; margin-bottom: 0.35rem; }
+.field input, .field select, .field textarea {
+  width: 100%; padding: 0.7rem 1rem; border: 1px solid #ddd;
+  border-radius: 8px; font-size: 0.92rem; outline: none;
+  font-family: inherit; transition: border-color 0.2s;
+}
+.field input:focus, .field select:focus, .field textarea:focus { border-color: #1a73e8; }
+
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+.btnRow { display: flex; gap: 0.8rem; margin-top: 0.5rem; }
+.btnSave {
+  flex: 1; padding: 0.85rem; background: #1a73e8; color: white;
+  border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer;
+}
+.btnSave:hover { background: #1557b0; }
+.btnSave:disabled { background: #aaa; cursor: not-allowed; }
+.btnCancel {
+  padding: 0.85rem 1.5rem; background: transparent; border: 1px solid #ddd;
+  border-radius: 8px; cursor: pointer; color: #666;
+}
+
+/* Subjects */
+.addRow { display: flex; gap: 0.6rem; margin-bottom: 1.2rem; align-items: center; }
+.addInput {
+  flex: 1; padding: 0.6rem 0.9rem; border: 1px solid #ddd;
+  border-radius: 6px; font-size: 0.9rem; outline: none;
+}
+.addInput:focus { border-color: #1a73e8; }
+.addSelect {
+  padding: 0.6rem 0.8rem; border: 1px solid #ddd;
+  border-radius: 6px; font-size: 0.88rem; outline: none;
+}
+.btnAdd {
+  padding: 0.6rem 1.2rem; background: #1a73e8; color: white;
+  border: none; border-radius: 6px; cursor: pointer; font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.tagList { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.tagItem {
+  display: flex; align-items: center; gap: 0.4rem;
+  background: #e8f0fe; color: #1a73e8; padding: 0.35rem 0.8rem;
+  border-radius: 20px; font-size: 0.88rem;
+}
+.btnRemove {
+  background: none; border: none; cursor: pointer; color: #1a73e8;
+  font-size: 0.8rem; padding: 0; line-height: 1;
+}
+.btnRemove:hover { color: #ea4335; }
+
+.empty { color: #aaa; font-style: italic; padding: 1rem 0; }
+
+/* Certificates */
+.uploadBox {
+  background: #f8f9fa; border: 2px dashed #ddd; border-radius: 10px;
+  padding: 1.5rem; margin-bottom: 1.5rem;
+}
+.fileUploadArea { display: flex; align-items: center; gap: 1rem; margin-top: 0.8rem; }
+.btnUpload {
+  display: inline-block; padding: 0.65rem 1.5rem;
+  background: #1a73e8; color: white; border-radius: 8px;
+  cursor: pointer; font-size: 0.9rem; font-weight: 500;
+  transition: background 0.2s; white-space: nowrap;
+}
+.btnUpload:hover { background: #1557b0; }
+.uploading { background: #aaa !important; cursor: not-allowed !important; }
+.fileHint { color: #999; font-size: 0.82rem; }
+
+.certList { display: flex; flex-direction: column; gap: 0.8rem; }
+.certItem {
+  display: flex; align-items: center; gap: 1rem;
+  padding: 1rem; border: 1px solid #eee; border-radius: 8px;
+  transition: background 0.15s;
+}
+.certItem:hover { background: #fafafa; }
+.certIcon { font-size: 2rem; flex-shrink: 0; }
+.certInfo { flex: 1; min-width: 0; }
+.certInfo strong { display: block; color: #222; margin-bottom: 0.2rem; }
+.certInfo span { display: block; color: #888; font-size: 0.85rem; }
+.certStatus { margin-top: 0.3rem; }
+.verified { color: #34a853; font-size: 0.82rem; font-weight: 500; }
+.pending  { color: #f59e0b; font-size: 0.82rem; }
+
+.certActions { display: flex; gap: 0.5rem; flex-shrink: 0; }
+.btnView {
+  padding: 0.35rem 0.8rem; background: #e8f0fe; color: #1a73e8;
+  border-radius: 6px; font-size: 0.82rem; text-decoration: none;
+}
+.btnDelete {
+  padding: 0.35rem 0.8rem; background: #fce8e6; color: #ea4335;
+  border: none; border-radius: 6px; cursor: pointer; font-size: 0.82rem;
+}
+
+@media (max-width: 600px) {
+  .row { grid-template-columns: 1fr; }
+  .addRow { flex-wrap: wrap; }
+}

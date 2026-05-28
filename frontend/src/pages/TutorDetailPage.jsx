@@ -4,6 +4,7 @@ import { useSelector } from 'react-redux';
 import api from '../services/api';
 import toast from 'react-hot-toast';
 import styles from './DetailPage.module.css';
+import CertificateViewer from '../components/CertificateViewer';
 
 export default function TutorDetailPage() {
   const { id } = useParams();
@@ -79,15 +80,15 @@ export default function TutorDetailPage() {
         {tutor.certificates?.length > 0 && (
           <div className={styles.card}>
             <h3>🎓 Bằng cấp & Chứng chỉ</h3>
-            {tutor.certificates.map(cert => (
-              <div key={cert.id} className={styles.certItem}>
-                <div>
-                  <strong>{cert.certificateName}</strong>
-                  <p style={{fontSize:'0.85rem',color:'#666'}}>{cert.issuer} · {cert.issuedDate}</p>
-                </div>
-                {cert.verified && <span className={styles.verified}>✓ Đã xác minh</span>}
-              </div>
-            ))}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              {tutor.certificates.map(cert => (
+                <CertificateViewer
+                  key={cert.id}
+                  cert={cert}
+                  canDelete={false}
+                />
+              ))}
+            </div>
           </div>
         )}
 

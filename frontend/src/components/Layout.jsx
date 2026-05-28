@@ -51,6 +51,9 @@ export default function Layout() {
               </Link>
               <Link to="/payment" className={styles.navIcon} title="Ví tiền">💰</Link>
               <Link to="/dashboard" className={styles.userName}>{user?.fullName}</Link>
+              {(user?.role === 'TUTOR' || user?.role === 'PROVIDER') && (
+                <Link to="/profile/setup" className={styles.navIcon} title="Hồ sơ">👤</Link>
+              )}
               {user?.role === 'ADMIN' && <Link to="/admin" className={styles.adminLink}>⚙️ Admin</Link>}
               <button onClick={handleLogout} className={styles.btnLogout}>Đăng xuất</button>
             </>
